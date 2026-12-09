@@ -6,7 +6,7 @@ const buttons = document.querySelectorAll("[data-mode]");
 const chartValue = document.querySelector("#chart-value");
 const chartBenchmark = document.querySelector("#chart-benchmark");
 const chartDate = document.querySelector("#chart-date");
-const dateFormat = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
+const dateFormat = new Intl.DateTimeFormat("zh-CN", {dateStyle: "medium", timeZone: "UTC"});
 const lines = [
   {key: "buyHold", color: "#e3b980"},
   {key: "strategy", color: "#b8f1b0"},
@@ -81,9 +81,9 @@ function render() {
     context.fill();
   }
   chartValue.textContent = `${selected.strategy.toFixed(2)}×`;
-  chartBenchmark.textContent = `${selected.buyHold.toFixed(2)}× buy & hold`;
+  chartBenchmark.textContent = `买入持有 ${selected.buyHold.toFixed(2)} 倍`;
   chartDate.textContent = dateFormat.format(selected.time);
-  scrubber.setAttribute("aria-valuetext", `${chartDate.textContent}, ${chartValue.textContent} strategy, ${chartBenchmark.textContent}`);
+  scrubber.setAttribute("aria-valuetext", `${chartDate.textContent}，策略 ${chartValue.textContent}，${chartBenchmark.textContent}`);
 }
 
 for (const button of buttons) {
@@ -112,14 +112,14 @@ new ResizeObserver(render).observe(plot);
 async function loadChart() {
   try {
     const response = await fetch("artifacts/annual-equity.json");
-    if (!response.ok) throw new Error("Equity marks unavailable");
+    if (!response.ok) throw new Error("无法读取净值数据");
     rows = (await response.json()).map((row) => ({...row, time: Date.parse(row.date)}));
     scrubber.max = rows.length - 1;
     scrubber.value = scrubber.max;
     scrubber.disabled = false;
     render();
   } catch {
-    document.querySelector("#chart-note").textContent = "Interactive chart unavailable. The backtest table contains the full-window results.";
+    document.querySelector("#chart-note").textContent = "暂时无法加载图表，完整区间的结果见回测对照表。";
     for (const button of buttons) button.disabled = true;
   }
 }

@@ -1,12 +1,12 @@
 const pageSize = 15;
-const percent = new Intl.NumberFormat("en", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
-const dollars = new Intl.NumberFormat("en", {style: "currency", currency: "USD"});
+const percent = new Intl.NumberFormat("zh-CN", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
+const dollars = new Intl.NumberFormat("zh-CN", {style: "currency", currency: "USD", currencyDisplay: "narrowSymbol"});
 const pct = (value) => value === "" ? "—" : percent.format(Number(value));
 const pair = (a, b) => `${pct(a)} / ${pct(b)}`;
 
 async function readReport(path) {
   const response = await fetch(path);
-  if (!response.ok) throw new Error("Report data unavailable");
+  if (!response.ok) throw new Error("无法读取报告数据");
   const [head, ...lines] = (await response.text()).trimEnd().split(/\r?\n/);
   const columns = head.split(",");
   // These exports contain only numeric values and ISO dates with no quoted fields.
@@ -40,12 +40,12 @@ function mountReport(tableId, pagerId, {filters, getRows, columns}) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
       cell.colSpan = columns.length;
-      cell.textContent = "No rows match these filters.";
+      cell.textContent = "没有符合筛选条件的记录。";
       row.append(cell);
       rendered.push(row);
     }
     body.replaceChildren(...rendered);
-    status.textContent = rows.length ? `${offset + 1}–${offset + visible.length} of ${rows.length}` : "0 results";
+    status.textContent = rows.length ? `第 ${offset + 1}–${offset + visible.length} 条，共 ${rows.length} 条` : "共 0 条";
     previous.disabled = page === 0;
     next.disabled = offset + visible.length >= rows.length;
   }
@@ -85,7 +85,7 @@ readReport("artifacts/qqq-rolling-windows.csv").then((windows) => {
     ],
   });
 }).catch(() => {
-  document.querySelector("#window-table tbody td").textContent = "Interactive data unavailable. The complete CSV is above.";
+  document.querySelector("#window-table tbody td").textContent = "暂时无法加载明细，可下载上方的完整 CSV。";
 });
 
 readReport("artifacts/qqq-trades.csv").then((trades) => {
@@ -112,5 +112,5 @@ readReport("artifacts/qqq-trades.csv").then((trades) => {
     ],
   });
 }).catch(() => {
-  document.querySelector("#trade-table tbody td").textContent = "Interactive data unavailable. The complete CSV is above.";
+  document.querySelector("#trade-table tbody td").textContent = "暂时无法加载明细，可下载上方的完整 CSV。";
 });
