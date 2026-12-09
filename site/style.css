@@ -187,3 +187,7 @@ thead { background: #e5e9de; }
 }
 .sma-identity { margin: 8px 0 10px; color: var(--ink); font: 600 clamp(1.12rem, 2vw, 1.46rem)/1.55 var(--serif); }
 #sma5 .report-tables h4:not(:first-child) { margin-top: 29px; }
+.h3-figure { min-width: 0; margin: 0; }
+.h3-figure .signal-image { border: 1px solid var(--rule); }
+.h3-figure figcaption { margin-top: 8px; color: var(--muted); font-size: .82rem; }
+.strategy-case + .strategy-case { margin-top: 38px; }

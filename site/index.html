@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="chart.js"></script>
   <script defer src="reports.js"></script>
+  <script defer src="h3-reports.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -32,6 +33,14 @@
             <div class="strategy-meta"><span>美股 ETF · 日线</span><span class="strategy-status">研究中</span></div>
             <h2>QQQ 均值回归</h2>
             <p>检验超跌后的短线反弹，评估底部覆盖率、回测表现与仓位风险。</p>
+            <span class="strategy-open">查看研究 ↓</span>
+          </a>
+        </li>
+        <li>
+          <a class="strategy-link" href="#qqq-h3">
+            <div class="strategy-meta"><span>美股 ETF · 日线</span><span class="strategy-status">研究中</span></div>
+            <h2>QQQ 趋势跟踪</h2>
+            <p>在日线趋势中保护浮盈，比较 H3-A 和 H3-B 的收益、回撤和买回成本。</p>
             <span class="strategy-open">查看研究 ↓</span>
           </a>
         </li>
@@ -334,6 +343,172 @@
               <img src="images/mr-direct-rebound.png" width="1672" height="941" loading="lazy" decoding="async" alt="超跌后直接反弹的 K 线示意图。在低位用 EB1 提醒观察，快速收回时标出 EBD，反弹后段标出 ES。">
             </a>
           </figure>
+        </div>
+      </section>
+    </article>
+
+    <article class="strategy-case" id="qqq-h3" aria-labelledby="h3-title">
+      <nav class="case-nav" aria-label="QQQ 趋势跟踪章节">
+        <a class="case-back" href="#strategies">← 策略目录</a><a href="#h3-research">研究起点</a><a href="#h3-backtest">回测表现</a><a href="#h3-rolling">滚动窗口</a><a href="#h3-a">H3-A</a><a href="#h3-b">H3-B</a>
+      </nav>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">QQQ · H3 冻结研究</p>
+          <h2 class="strategy-title" id="h3-title">QQQ 趋势跟踪</h2>
+          <p class="lead">趋势走出来以后，什么时候值得先把浮盈落袋？我保留同一个 H3 趋势引擎，分别测试两种提前卖出方案，追踪卖出保护和买回成本怎样影响整条账户曲线。</p>
+          <div class="actions"><a class="button primary" href="#h3-a">查看 H3-A ↓</a><a class="button" href="#h3-b">查看 H3-B ↓</a></div>
+        </div>
+        <figure class="h3-figure">
+          <a class="signal-image" href="images/h3/comparison.png" aria-label="查看 H3 四路净值与回撤原图">
+            <img src="images/h3/comparison.png" width="1600" height="984" loading="lazy" decoding="async" alt="2000 至 2026 年 QQQ 买入持有、冻结 H3、H3-A 和 H3-B 的账户净值倍数与每日收盘回撤">
+          </a>
+          <figcaption>同一区间的四路净值与回撤 · 点击放大</figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter" id="h3-research" aria-labelledby="h3-research-title">
+        <div class="chapter-label"><p class="eyebrow">研究起点</p><h3 id="h3-research-title">等趋势形成之后，怎么处理利润回吐？</h3></div>
+        <div class="chapter-body">
+          <p class="section-lead">H3 研究趋势能否延续，以及用多少次提前离场，才能换来足够的利润保护。</p>
+          <p>最初的 A2 实验用中期趋势确认入场，并对新入场失败做早期保护。后续版本把趋势指标改为指数移动平均，加入对已完成月线的过滤和更快的趋势恢复入场路径，形成冻结 H3。趋势入场确认通常有滞后，退出等待更久也可能吐回已有浮盈。时间序列动量文献提供了研究背景。 <a href="https://www.aqr.com/insights/research/journal-article/time-series-momentum">Moskowitz、Ooi 与 Pedersen，时间序列动量 ↗</a></p>
+          <dl class="rule-grid">
+            <div><dt>固定趋势对照</dt><dd>两版沿用冻结 H3 的原始持仓窗口。每次提前卖出后，原 H3 在后台继续计算原有状态与结束时间。</dd></div>
+            <div><dt>只比较额外保护</dt><dd>A 在符合条件的盈利持仓中对短端走弱更敏感。B 再确认下跌速度和趋势结构，减少额外卖出。</dd></div>
+            <div><dt>把退出与买回分开归因</dt><dd>分别核查提前卖出后持有现金的结果、恢复趋势后买回的价格和费用。</dd></div>
+          </dl>
+          <details class="method-detail">
+            <summary>信号时点与研究口径</summary>
+            <p>完成的日线和月线生成信号，在下一常规交易日开盘模拟成交。同一个原始窗口最多额外卖出一次、买回一次。原 H3 退出优先，所有买卖都按单边 0.05% 计费。初始模拟资金 10 万美元，现金收益为零。回测使用复权价格、无杠杆，仅按收盘净值计算回撤。</p>
+            <p>使用冻结 v1.0 引擎重新计算 2000 年 1 月 3 日至 2026 年 11 月 11 日的结果。60 个完整 H3 持仓窗口和 80 次新增成交均与冻结记录对齐。行情快照刷新后，四组期末资产与归档的最大差异约 8 美元。已反复使用该历史区间做研究，独立的样本外验证仍待完成。 <a href="https://finance.yahoo.com/quote/QQQ/history/">QQQ 行情来源 ↗</a></p>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter report-chapter" id="h3-backtest" aria-labelledby="h3-backtest-title">
+        <div class="chapter-label"><p class="eyebrow">历史回测</p><h3 id="h3-backtest-title">B 的期末收益更高，A 的回撤更浅</h3></div>
+        <div class="chapter-body">
+          <p class="section-lead">全样本里，A、B 均高于冻结 H3 和同期买入持有的期末净值。B 以较少的新增交易取得较高年化，最大回撤与冻结 H3 相同。A 在利润保留和 2022 年防御上表现更好。</p>
+        </div>
+        <div class="report-tables">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3 四路回测对比">
+            <table>
+              <caption>2000-01-03 至 2026-11-11 · 初始 10 万美元 · 期末为空仓（买入持有按收盘估值）</caption>
+              <thead><tr><th scope="col">方案</th><th scope="col">期末资产</th><th scope="col">累计收益</th><th scope="col">年化收益</th><th scope="col">最大回撤</th><th scope="col">资金在场</th><th scope="col">原窗口胜率</th><th scope="col">额外卖出 / 买回</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">买入持有 QQQ</th><td>$852,247</td><td>+752.25%</td><td>8.31%</td><td>−82.96%</td><td>100.00%</td><td>—</td><td>—</td></tr>
+                <tr><th scope="row">冻结 H3</th><td>$1,257,939</td><td>+1,157.94%</td><td>9.89%</td><td>−24.30%</td><td>67.47%</td><td>43.33%</td><td>0 / 0</td></tr>
+                <tr><th scope="row">H3-A</th><td>$1,528,793</td><td>+1,428.79%</td><td>10.69%</td><td>−23.94%</td><td>63.56%</td><td>51.67%</td><td>28 / 18</td></tr>
+                <tr class="focus-row"><th scope="row">H3-B</th><td>$1,652,618</td><td>+1,552.62%</td><td>11.01%</td><td>−24.30%</td><td>64.34%</td><td>48.33%</td><td>22 / 12</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-note">资金在场按每日是否持仓统计。胜率按 60 个原始 H3 持仓窗口计算，每个窗口合并其间的额外卖出和买回。</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3 分时期收益对比">
+            <table>
+              <caption>分时期累计收益 · 承接原账户状态</caption>
+              <thead><tr><th scope="col">区间</th><th scope="col">买入持有</th><th scope="col">冻结 H3</th><th scope="col">H3-A</th><th scope="col">H3-B</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">2000–2009 年</th><td>−51.09%</td><td>+110.76%</td><td>+105.54%</td><td>+141.32%</td></tr>
+                <tr><th scope="row">2010–2019 年</th><td>+415.99%</td><td>+136.27%</td><td>+171.43%</td><td>+150.80%</td></tr>
+                <tr><th scope="row">2020 年至样本期末</th><td>+237.66%</td><td>+152.62%</td><td>+174.02%</td><td>+173.06%</td></tr>
+                <tr><th scope="row">其中 2022 年</th><td>−32.58%</td><td>−21.20%</td><td>−14.95%</td><td>−21.20%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-note">2000 年起点经历了科技泡沫破裂。2010–2019 年以及 2020 年之后的样本中，买入持有的累计收益均高于 H3、A 和 B。在已有较大浮盈的 28 个原始窗口里，最终吐回一半以上浮盈的次数从 H3 的 15 次降至 A 的 10 次和 B 的 11 次。</p>
+        </div>
+      </section>
+
+      <section class="chapter report-chapter" id="h3-rolling" aria-labelledby="h3-rolling-title">
+        <div class="chapter-label"><p class="eyebrow">滚动窗口</p><h3 id="h3-rolling-title">换起点后，收益排名会变化</h3></div>
+        <div class="chapter-body">
+          <p class="section-lead">在 1、3、5 和 10 年滚动区间中，买入持有的年化中位数均较高。A、B 在这些历史窗口里的最深回撤明显较小。</p>
+          <p>从各月首个交易日收盘开始，到周年日当日或之后首个交易日收盘结束。各账户沿用已有持仓，净值在窗口起点归一。相邻窗口存在重叠。</p>
+        </div>
+        <div class="report-tables">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3 滚动窗口汇总">
+            <table>
+              <caption>1,064 个完整窗口 · 单元格为年化中位数 / 最深收盘回撤</caption>
+              <thead><tr><th scope="col">窗口长度</th><th scope="col">窗口数</th><th scope="col">买入持有</th><th scope="col">冻结 H3</th><th scope="col">H3-A</th><th scope="col">H3-B</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1 年</th><td>311</td><td>16.95% / −67.50%</td><td>8.56% / −22.60%</td><td>10.65% / −19.99%</td><td>10.38% / −21.99%</td></tr>
+                <tr><th scope="row">3 年</th><td>287</td><td>15.24% / −82.96%</td><td>10.46% / −24.30%</td><td>10.93% / −23.94%</td><td>11.14% / −24.30%</td></tr>
+                <tr class="focus-row"><th scope="row">5 年</th><td>263</td><td>15.54% / −82.96%</td><td>9.99% / −24.30%</td><td>10.94% / −23.94%</td><td>10.94% / −24.30%</td></tr>
+                <tr><th scope="row">10 年</th><td>203</td><td>15.34% / −82.96%</td><td>9.77% / −24.30%</td><td>10.82% / −23.94%</td><td>11.02% / −24.30%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="artifact-links"><a href="artifacts/h3/rolling-windows.csv" download>下载全部 H3 滚动窗口 ↓</a></div>
+        </div>
+      </section>
+
+      <section class="chapter report-chapter" id="h3-a" aria-labelledby="h3-a-title">
+        <div class="chapter-label"><p class="eyebrow">保护方案 A · v1.0</p><h3 id="h3-a-title">H3-A：较早应对趋势走弱</h3></div>
+        <div class="chapter-body">
+          <p class="section-lead">A 研究更早应对短端走弱，能否少吐回一些利润。历史年化 10.69%，最大收盘回撤 −23.94%，是两套保护方案中回撤较浅的一版。</p>
+          <dl class="rule-grid">
+            <div><dt>进入观察</dt><dd>原 H3 已持仓，趋势仍符合条件，账户有达到保护资格的浮盈。</dd></div>
+            <div><dt>保护卖出</dt><dd>短端趋势转弱时，次日开盘减至空仓。</dd></div>
+            <div><dt>观察恢复</dt><dd>原 H3 窗口内只允许一次特别买回。达到原退出条件后结束该窗口。</dd></div>
+          </dl>
+          <p>28 次干预中，11 笔相对原 H3 改善。18 次特别买回中，只有 1 次提高了该窗口的净收益。2026 年案例中，A 以 $697.80 提前卖出，随后在 $740.66 买回，整个窗口由原 H3 的 +12.51% 降到 +5.89%。</p>
+        </div>
+        <div class="report-tables">
+          <figure class="h3-figure">
+            <a class="signal-image" href="images/h3/h3-a-signals.png" aria-label="查看 H3-A 信号示意图原图">
+              <img src="images/h3/h3-a-signals.png" width="1870" height="671" loading="lazy" decoding="async" alt="H3-A 两个历史回测窗口的模拟成交点位。2014 年提前卖出后未买回，2026 年提前卖出后高价买回。">
+            </a>
+            <figcaption>H3-A 信号示意。虚线连接模型成交点，灰色圆点为原 H3 对照的出场点。</figcaption>
+          </figure>
+          <div class="report-controls">
+            <label>交易类型 <select id="h3-a-filter" disabled><option value="">全部窗口</option><option value="sold">有保护卖出</option><option value="rebought">保护卖出后买回</option><option value="cash">保护卖出后持有现金</option></select></label>
+            <a href="artifacts/h3/h3-a-trades.csv" download>下载 H3-A 全部 60 个窗口 ↓</a>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3-A 交易账本">
+            <table id="h3-a-table">
+              <caption>H3-A 完整交易点位 · 日期为成交日 · 每股复权开盘价</caption>
+              <thead><tr><th scope="col">窗口</th><th scope="col">原始买入</th><th scope="col">保护卖出</th><th scope="col">特别买回</th><th scope="col">最后卖出</th><th scope="col">原 H3 对照出场</th><th scope="col">净收益</th><th scope="col">对照净收益</th><th scope="col">净收益差（百分点）</th></tr></thead>
+              <tbody><tr><td colspan="9">可查看交互表格，或下载上方的 CSV。</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager" id="h3-a-pages" aria-label="H3-A 交易账本分页">
+            <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter report-chapter" id="h3-b" aria-labelledby="h3-b-title">
+        <div class="chapter-label"><p class="eyebrow">保护方案 B · v1.0</p><h3 id="h3-b-title">H3-B：确认下跌加速再出场</h3></div>
+        <div class="chapter-body">
+          <p class="section-lead">B 研究筛掉部分提前卖出，能否减少在强趋势里的来回交易。历史年化 11.01%，期末约 165.26 万美元。最大收盘回撤 −24.30%，与冻结 H3 相同。</p>
+          <dl class="rule-grid">
+            <div><dt>共用观察条件</dt><dd>沿用 A 的浮盈保护资格和原 H3 持仓窗口。</dd></div>
+            <div><dt>确认加速下跌</dt><dd>短端走弱时，进一步检查中期趋势结构与按波动幅度衡量的近期跌速。</dd></div>
+            <div><dt>观察恢复</dt><dd>使用与 A 相同的特别买回资格和窗口结束规则。</dd></div>
+          </dl>
+          <p>22 次额外卖出中，10 次卖出后保持空仓到窗口结束，全部优于原 H3。另 12 次随后特别买回，全部逊于原 H3。2010 年的示例从 −4.18% 改善至 +5.16%，2003 年的示例则由 +37.82% 降至 +32.10%。</p>
+        </div>
+        <div class="report-tables">
+          <figure class="h3-figure">
+            <a class="signal-image" href="images/h3/h3-b-signals.png" aria-label="查看 H3-B 信号示意图原图">
+              <img src="images/h3/h3-b-signals.png" width="1870" height="671" loading="lazy" decoding="async" alt="H3-B 两个历史回测窗口的模拟成交点位。2010 年提前卖出后持有现金，2003 年提前卖出后重新买回。">
+            </a>
+            <figcaption>H3-B 信号示意。虚线连接模型成交点，灰色圆点为原 H3 对照的出场点。</figcaption>
+          </figure>
+          <div class="report-controls">
+            <label>交易类型 <select id="h3-b-filter" disabled><option value="">全部窗口</option><option value="sold">有保护卖出</option><option value="rebought">保护卖出后买回</option><option value="cash">保护卖出后持有现金</option></select></label>
+            <a href="artifacts/h3/h3-b-trades.csv" download>下载 H3-B 全部 60 个窗口 ↓</a>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3-B 交易账本">
+            <table id="h3-b-table">
+              <caption>H3-B 完整交易点位 · 日期为成交日 · 每股复权开盘价</caption>
+              <thead><tr><th scope="col">窗口</th><th scope="col">原始买入</th><th scope="col">保护卖出</th><th scope="col">特别买回</th><th scope="col">最后卖出</th><th scope="col">原 H3 对照出场</th><th scope="col">净收益</th><th scope="col">对照净收益</th><th scope="col">净收益差（百分点）</th></tr></thead>
+              <tbody><tr><td colspan="9">可查看交互表格，或下载上方的 CSV。</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager" id="h3-b-pages" aria-label="H3-B 交易账本分页">
+            <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
+          </div>
         </div>
       </section>
     </article>
