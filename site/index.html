@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QQQ Mean Reversion Research · Haotian Zhang</title>
+  <meta name="description" content="Independent QQQ research from market-bottom coverage and a buy-and-hold benchmark to conditional expectancy and tail-aware position sizing.">
+  <meta property="og:title" content="Can short-term selloffs be traded?">
+  <meta property="og:description" content="Haotian Zhang’s independent QQQ mean-reversion study, from market history to risk sizing.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hawtim.github.io/qqq-mr-research/">
+  <meta name="theme-color" content="#f4f2e9">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="chart.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <a class="brand" href="#main"><span class="monogram" aria-hidden="true">HZ</span><span>Haotian Zhang</span></a>
+    <nav aria-label="Case study">
+      <a href="#research">Research</a><a href="#backtest">Backtest</a><a href="#sizing">Sizing</a>
+    </nav>
+    <a class="profile" href="https://github.com/hawtim">GitHub ↗</a>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> Independent quantitative research</p>
+        <h1 id="title">Does QQQ<br> <em>mean-revert?</em></h1>
+        <p class="lead">I tested whether short-term QQQ selloffs offered repeatable rebounds, measured how much of that opportunity the strategy captured, and used the trade distribution to study how much capital each setup could justify.</p>
+        <div class="actions"><a class="button primary" href="#research">Follow the research ↓</a><a class="button" href="#backtest">See the benchmark ↗</a></div>
+      </div>
+      <figure class="chart-card" id="chart-card">
+        <div class="chart-head">
+          <div><p class="eyebrow">Jan 2000 – Dec 2026</p><h2>Growth of $1</h2></div>
+          <div class="chart-mode" role="group" aria-label="Chart scale">
+            <button type="button" aria-pressed="true" data-mode="log">Log</button><button type="button" aria-pressed="false" data-mode="linear">Linear</button>
+          </div>
+        </div>
+        <div class="chart-reading"><strong id="chart-value">44.08×</strong><span id="chart-benchmark">8.02× buy &amp; hold</span><span id="chart-date">Dec 8, 2026</span></div>
+        <div class="chart-plot"><canvas id="curve" aria-hidden="true"></canvas></div>
+        <label class="sr-only" for="chart-scrubber">Explore year-end marks</label>
+        <input id="chart-scrubber" type="range" min="0" max="1" value="1" disabled aria-describedby="chart-note">
+        <figcaption id="chart-note"><span class="legend strategy"></span> Strategy <span class="legend benchmark"></span> QQQ buy &amp; hold <span class="chart-separator">·</span> Annual close marks</figcaption>
+        <noscript><p class="chart-fallback">See the benchmark table for complete period results.</p></noscript>
+      </figure>
+    </section>
+
+    <section class="summary" aria-label="Research highlights">
+      <div><span>Full-window strategy CAGR</span><strong>15.10%</strong><p>QQQ buy &amp; hold returned 8.04% annualized</p></div>
+      <div><span>Local troughs covered</span><strong>226 / 403</strong><p>56.08% under the main retrospective definition</p></div>
+      <div><span>Closed QQQ trades</span><strong>295</strong><p>69.15% winners · average win/loss 1.32×</p></div>
+      <div><span>Maximum close drawdown</span><strong>−21.21%</strong><p>Buy &amp; hold drew down 82.96%</p></div>
+    </section>
+
+    <section class="chapter" id="research">
+      <div class="chapter-label"><p class="eyebrow">Research origin</p><h2>What has to revert?</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">Mean reversion is the tendency of a large deviation from a changing reference to partially unwind. In this study the hypothesis was that a concentrated QQQ selloff could push price temporarily below where it would otherwise trade, creating a rebound over the following sessions.</p>
+        <p>A falling price can also reflect new information and keep falling. I treated the rebound as a conditional hypothesis and tested it against market history, a fixed strategy reference and the opportunity cost of simply holding QQQ.</p>
+        <h3>Three questions that drove the research</h3>
+        <dl class="rule-grid">
+          <div><dt>Where was the opportunity?</dt><dd>Define local troughs independently of the trading rules. Count coverage and vary the lookback to see how sensitive the result is.</dd></div>
+          <div><dt>Was the response tradeable?</dt><dd>Compare confirmed signals and next-session fills against buy &amp; hold under the same dates and adjusted prices.</dd></div>
+          <div><dt>How much capital did it justify?</dt><dd>Group historical trades by what was knowable at entry, estimate their payoff and adverse tails, then test sizing against an exposure-matched fixed weight.</dd></div>
+        </dl>
+        <div class="experiment-log">
+          <details>
+            <summary>Why keep the market clock fixed? <span>Execution</span></summary>
+            <div class="experiment-body"><p>In archived experiments, same-close entry looked better but used a completed bar to justify a fill at that bar’s close. A separate four-hour QQQ comparison produced a profit factor of 0.76–0.83 under two holding clocks, versus 2.15 for its same-window daily control. The public report keeps daily decisions and subsequent-session execution.</p></div>
+          </details>
+          <details>
+            <summary>Why separate exit rules from sizing? <span>Falsification</span></summary>
+            <div class="experiment-body"><p>The archived hard-stop experiment removed some losing trades, but also exited rebounds early and worsened account drawdown in the tested configuration. I carried the same trade path into the sizing comparison so allocation changes could be evaluated separately.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="bottoms">
+      <div class="chapter-label"><p class="eyebrow">Market-event audit</p><h2>How many bottoms were covered?</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">QQQ had 415 local troughs across 6,981 daily sessions from its March 1999 launch through December 8, 2026. The strategy covered 226 of the 403 troughs in its January 2000 onward evaluation window.</p>
+        <p>A local trough is a dividend-adjusted close strictly below the closes of the five preceding and five following trading sessions. A trough is covered if the model was long at that day’s close or entered during the following three sessions. The stricter entry-timing check counts only fresh entries on the trough date or within three sessions after it, yielding 136 of 403.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable local trough coverage results">
+          <table>
+            <caption>Sensitivity to the definition of a local trough</caption>
+            <thead><tr><th scope="col">Sessions on either side</th><th scope="col">Since launch</th><th scope="col">Since Jan 2000</th><th scope="col">Covered</th><th scope="col">Coverage</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">3</th><td>661</td><td>641</td><td>291</td><td>45.40%</td></tr>
+              <tr class="focus-row"><th scope="row">5</th><td>415</td><td>403</td><td>226</td><td>56.08%</td></tr>
+              <tr><th scope="row">10</th><td>202</td><td>195</td><td>138</td><td>70.77%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The right-hand window needs future closes, so these labels are used only to audit coverage after the fact. The final sessions await confirmation. Coverage counts market events and includes trades that ultimately lost money. Broader windows impose a wider neighborhood and count fewer troughs.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="backtest">
+      <div class="chapter-label"><p class="eyebrow">Historical backtest</p><h2>The same ETF, two paths.</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">From January 3, 2000 to December 8, 2026, the QQQ-only strategy grew $1 to $44.08 against $8.02 for QQQ buy &amp; hold. The shorter January 2010 start reversed the return ranking while the strategy still experienced a smaller drawdown.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable historical backtest">
+          <table>
+            <caption>Matched windows · unlevered QQQ · close-based drawdown</caption>
+            <thead><tr><th scope="col">Window and allocation</th><th scope="col">CAGR</th><th scope="col">Cumulative</th><th scope="col">Max drawdown</th><th scope="col">End equity</th></tr></thead>
+            <tbody>
+              <tr class="focus-row"><th scope="row">2000–2026 · Strategy</th><td>15.10%</td><td>+4,308.11%</td><td>−21.21%</td><td>44.08×</td></tr>
+              <tr><th scope="row">2000–2026 · Buy &amp; hold</th><td>8.04%</td><td>+702.07%</td><td>−82.96%</td><td>8.02×</td></tr>
+              <tr><th scope="row">2010–2026 · Strategy</th><td>12.16%</td><td>+597.18%</td><td>−14.46%</td><td>6.97×</td></tr>
+              <tr><th scope="row">2010–2026 · Buy &amp; hold</th><td>17.88%</td><td>+1,518.39%</td><td>−35.12%</td><td>16.18×</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The full-window strategy invested 100% of available capital per qualifying trade and was 24.51% invested on the average daily close. It closed 295 trades with a mean net trade return of +1.36%, profit factor of 2.96 and worst realized trade of −16.37%. Its worst marked intratrade move at a daily low was −23.40%.</p>
+        <details class="method-detail" open>
+          <summary>Data, fills and replication</summary>
+          <p>Both paths start on the same opening date at $1, use the same distribution-adjusted OHLC series and end at the same closing mark. Entries and exits use the next regular-session open with 5 basis points per modeled fill. Buy &amp; hold pays its opening fee and is marked at the final close. Cash earns zero. Drawdown uses daily close-to-close account values. Taxes and additional spread or slippage are outside the model.</p>
+          <p>Two implementations agreed on the full-window equity, drawdown and trade count. Recent unadjusted OHLC values for 80 sessions matched Nasdaq within one cent, including the December 8 regular-session close. The archived history and the refreshed data are retrospective. <a href="https://finance.yahoo.com/quote/QQQ/history/">Price data ↗</a> · <a href="https://www.nasdaq.com/market-activity/etf/qqq/historical">Recent cross-check ↗</a> · <a href="https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html">Fund launch date ↗</a></p>
+        </details>
+        <div class="artifact-links"><a href="artifacts/annual-equity.json" download>Rounded annual equity marks ↓</a></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="sizing">
+      <div class="chapter-label"><p class="eyebrow">Sample classification</p><h2>Size for loss as well as edge.</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">A good average outcome can hide an unfavorable trade path. I grouped entries by contemporaneous volatility context and measured their realized return distributions and worst intratrade excursions. Each context label was assigned from information available at the signal close.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable sample characteristics">
+          <table>
+            <caption>Closed QQQ trades by volatility context · 2010–2026 · 164 trades</caption>
+            <thead><tr><th scope="col">Market context</th><th scope="col">Trades</th><th scope="col">Win rate</th><th scope="col">Mean win</th><th scope="col">Mean loss</th><th scope="col">Payoff ratio</th><th scope="col">Net expectancy</th><th scope="col">Worst excursion</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Quieter</th><td>45</td><td>71.11%</td><td>+2.11%</td><td>−0.91%</td><td>2.31×</td><td>+1.23%</td><td>−4.19%</td></tr>
+              <tr><th scope="row">Intermediate</th><td>46</td><td>71.74%</td><td>+2.37%</td><td>−2.48%</td><td>0.96×</td><td>+1.00%</td><td>−7.94%</td></tr>
+              <tr class="focus-row"><th scope="row">More volatile</th><td>73</td><td>65.75%</td><td>+3.11%</td><td>−1.97%</td><td>1.58×</td><td>+1.37%</td><td>−19.77%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The more volatile bucket had the highest sample expectancy and the deepest adverse excursion. The quieter and intermediate buckets had similar win rates but materially different payoff ratios. That is why the research treats win probability, loss magnitude and tail exposure as separate inputs.</p>
+        <div class="formula">
+          <p class="eyebrow">From statistics to capital</p>
+          <p class="equation">Expectancy = p × W − (1 − p) × L</p>
+          <p><strong>p</strong> is the estimated win probability, <strong>W</strong> the mean net win and <strong>L</strong> the absolute mean net loss. Payoff is W/L and expected loss is (1 − p) × L. For a new entry, estimate expected loss as the mean of earlier trades’ loss magnitudes, with zero loss for winners, and shrink sparse groups toward the pooled sample. Compare the expected-loss allocation with a separate stress-loss allocation and an absolute capital cap. Use the smallest permitted size.</p>
+        </div>
+        <h3>Walk-forward sizing test</h3>
+        <p>Use prior closures to size each trade, with the same entry and exit dates in all three accounts. Calibrate the fixed allocation afterward so its mean daily capital exposure matches the dynamic account. The matched control measures what dynamic sizing added beyond simply holding more cash.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable sizing comparison">
+          <table>
+            <caption>Same QQQ trades · Jan 4, 2010 – Dec 8, 2026</caption>
+            <thead><tr><th scope="col">Allocation</th><th scope="col">CAGR</th><th scope="col">Max drawdown</th><th scope="col">Daily capital</th><th scope="col">Worst closed cycle</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Full capital</th><td>12.16%</td><td>−14.46%</td><td>22.85%</td><td>−7.81%</td></tr>
+              <tr><th scope="row">Fixed · exposure matched</th><td>5.75%</td><td>−7.10%</td><td>10.97%</td><td>−3.73%</td></tr>
+              <tr class="focus-row"><th scope="row">Dynamic · expected loss + stress cap</th><td>5.63%</td><td>−7.45%</td><td>10.97%</td><td>−4.10%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pull"><strong>Decision.</strong> The dynamic overlay reduced historical risk versus full allocation. The matched fixed weight delivered both higher CAGR and a smaller drawdown, so this volatility-based overlay stays a research candidate. Stress sizing limits planned exposure and actual gaps can exceed historical loss estimates.</div>
+      </div>
+    </section>
+
+    <section class="chapter exchange" id="indicator">
+      <div class="chapter-label"><p class="eyebrow">TradingView and exchange design</p><h2>Make risk explainable before the order.</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">The signal workflow has three distinct events. A completed bar confirms a setup, the risk layer proposes a size using data available at that time, and execution records what the market actually filled.</p>
+        <dl class="rule-grid">
+          <div><dt>Confirm</dt><dd>Show the instrument, timeframe and timestamp. Distinguish an active setup from an order already in the market.</dd></div>
+          <div><dt>Explain</dt><dd>Show the sample context, estimated win rate, payoff and which constraint limited size. Treat rare large losses separately from ordinary losses.</dd></div>
+          <div><dt>Reconcile</dt><dd>Keep the model decision, order and fill as separate records. For a 24/7 venue, make the session boundary, funding and liquidation assumptions explicit.</dd></div>
+        </dl>
+        <p>The public case study shows the decision interface and aggregate evidence. Entry and exit logic, calibration, and signal-level records are private.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Haotian Zhang · Independent research · 2026</span><a href="https://github.com/hawtim/qqq-mr-research">Project on GitHub ↗</a></footer>
+</body>
+</html>
