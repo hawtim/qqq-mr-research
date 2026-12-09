@@ -12,13 +12,14 @@
   <meta name="theme-color" content="#f4f2e9">
   <link rel="stylesheet" href="style.css">
   <script defer src="chart.js"></script>
+  <script defer src="reports.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top wrap">
     <a class="brand" href="#main"><span class="monogram" aria-hidden="true">HZ</span><span>Haotian Zhang</span></a>
     <nav aria-label="Case study">
-      <a href="#research">Research</a><a href="#backtest">Backtest</a><a href="#sizing">Sizing</a>
+      <a href="#research">Research</a><a href="#backtest">Backtest</a><a href="#rolling">Rolling windows</a><a href="#trades">Trade ledger</a><a href="#sizing">Sizing</a>
     </nav>
     <a class="profile" href="https://github.com/hawtim">GitHub ↗</a>
   </header>
@@ -123,6 +124,69 @@
       </div>
     </section>
 
+    <section class="chapter report-chapter" id="rolling">
+      <div class="chapter-label"><p class="eyebrow">Rolling windows</p><h2>How much does the start date matter?</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">Across monthly start dates, the strategy’s median CAGR was lower than buy &amp; hold at each of the four horizons. Its median maximum drawdown was also smaller at every horizon.</p>
+        <p>I rebased both continuous equity curves to 1 at each start close. Windows begin on the first trading session of each month and end at the first close on or after the corresponding anniversary. Positions carry through the start date. Only complete windows through December 8, 2026 are included.</p>
+      </div>
+      <div class="report-tables">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable rolling window summary">
+          <table>
+            <caption>Distribution across 1,068 windows · strategy / QQQ buy &amp; hold</caption>
+            <thead><tr><th scope="col">Horizon</th><th scope="col">Windows</th><th scope="col">Median CAGR</th><th scope="col">Lowest CAGR</th><th scope="col">Median max drawdown</th><th scope="col">Worst max drawdown</th><th scope="col">Strategy beat QQQ</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1 year</th><td>312</td><td>13.35% / 16.88%</td><td>−11.70% / −66.80%</td><td>−5.95% / −15.53%</td><td>−21.21% / −67.50%</td><td>129 / 312</td></tr>
+              <tr><th scope="row">3 years</th><td>288</td><td>14.68% / 15.24%</td><td>2.94% / −38.78%</td><td>−12.95% / −22.80%</td><td>−21.21% / −82.96%</td><td>111 / 288</td></tr>
+              <tr class="focus-row"><th scope="row">5 years</th><td>264</td><td>13.50% / 15.54%</td><td>6.87% / −18.80%</td><td>−14.46% / −35.12%</td><td>−21.21% / −82.96%</td><td>99 / 264</td></tr>
+              <tr><th scope="row">10 years</th><td>204</td><td>14.31% / 15.39%</td><td>10.85% / −8.01%</td><td>−16.34% / −48.18%</td><td>−21.21% / −82.96%</td><td>105 / 204</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="report-note">Maximum drawdown uses daily close values. Adjacent windows overlap, and a historical minimum describes the observed sample. The two series can reach their worst results in different windows.</p>
+        <div class="report-controls">
+          <label>Horizon <select id="window-years" disabled><option value="1">1 year</option><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option></select></label>
+          <a href="artifacts/qqq-rolling-windows.csv" download>Download all 1,068 windows ↓</a>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable individual rolling windows">
+          <table id="window-table">
+            <caption>Individual windows · newest start first · strategy / buy &amp; hold where paired</caption>
+            <thead><tr><th scope="col">Start close</th><th scope="col">End close</th><th scope="col">CAGR</th><th scope="col">Max drawdown</th><th scope="col">Cumulative return</th><th scope="col">Closed trades</th><th scope="col">Win rate</th><th scope="col">Mean capital</th></tr></thead>
+            <tbody><tr><td colspan="8">Load the interactive table or download the CSV above.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager" id="window-pages" aria-label="Rolling window pagination">
+          <span aria-live="polite" data-status></span><button type="button" data-prev disabled>Previous</button><button type="button" data-next disabled>Next</button>
+        </div>
+        <p class="report-note">Trade counts and win rates use trades closed after the start close through the end close. A position carried into a window contributes only its in-window value change to the account return. Mean capital is the average share of strategy equity invested at subsequent daily closes.</p>
+      </div>
+    </section>
+
+    <section class="chapter report-chapter" id="trades">
+      <div class="chapter-label"><p class="eyebrow">QQQ trade ledger</p><h2>Every closed trade.</h2></div>
+      <div class="chapter-body">
+        <p class="section-lead">The ledger includes all 295 completed trades, covering wins and losses from the same unlevered QQQ backtest shown above. There was no open position at the cutoff.</p>
+        <p>Entry cost and exit proceeds are split- and distribution-adjusted model prices per share, including the 5 basis point fee on each side. The worst holding excursion uses daily lows while the position was open. Account equity is measured immediately after each exit, from an initial value of 1.</p>
+      </div>
+      <div class="report-tables">
+        <div class="report-controls">
+          <label>Exit year <select id="trade-year" disabled><option value="">All years</option></select></label>
+          <label>Outcome <select id="trade-outcome" disabled><option value="">All trades</option><option value="win">Winners</option><option value="loss">Losers</option><option value="flat">Breakeven</option></select></label>
+          <a href="artifacts/qqq-trades.csv" download>Download all 295 trades ↓</a>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable QQQ trade ledger">
+          <table id="trade-table">
+            <caption>Complete QQQ backtest ledger · newest exit first</caption>
+            <thead><tr><th scope="col">Trade</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Entry cost</th><th scope="col">Exit proceeds</th><th scope="col">Sessions held</th><th scope="col">Net return</th><th scope="col">Worst excursion</th><th scope="col">Equity after exit</th></tr></thead>
+            <tbody><tr><td colspan="9">Load the interactive table or download the CSV above.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager" id="trade-pages" aria-label="Trade ledger pagination">
+          <span aria-live="polite" data-status></span><button type="button" data-prev disabled>Previous</button><button type="button" data-next disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
     <section class="chapter" id="sizing">
       <div class="chapter-label"><p class="eyebrow">Sample classification</p><h2>Size for loss as well as edge.</h2></div>
       <div class="chapter-body">
@@ -170,7 +234,7 @@
           <div><dt>Explain</dt><dd>Show the sample context, estimated win rate, payoff and which constraint limited size. Treat rare large losses separately from ordinary losses.</dd></div>
           <div><dt>Reconcile</dt><dd>Keep the model decision, order and fill as separate records. For a 24/7 venue, make the session boundary, funding and liquidation assumptions explicit.</dd></div>
         </dl>
-        <p>The public case study shows the decision interface and aggregate evidence. Entry and exit logic, calibration, and signal-level records are private.</p>
+        <p>The public case study includes the execution ledger and the decision interface. Entry and exit rules, model calibration and indicator source are private.</p>
       </div>
     </section>
   </main>
