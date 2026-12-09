@@ -164,3 +164,10 @@ thead { background: #e5e9de; }
   .report-controls a { margin-inline-start: 0; flex-basis: 100%; }
   .pager { justify-content: flex-start; }
 }
+.signal-gallery { grid-column: 1 / -1; min-width: 0; }
+.signal-gallery figure { margin: 20px 0 0; }
+.signal-gallery figcaption { display: grid; gap: 3px; margin-bottom: 8px; }
+.signal-gallery figcaption span { color: var(--muted); font-size: .9rem; }
+.signal-gallery figure + figure { margin-top: 26px; }
+.signal-image { display: block; border-radius: 8px; overflow: hidden; cursor: zoom-in; }
+.signal-image img { display: block; width: 100%; height: auto; }

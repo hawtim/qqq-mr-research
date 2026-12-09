@@ -19,7 +19,7 @@
   <header class="top wrap">
     <a class="brand" href="#main"><span class="monogram" aria-hidden="true">HZ</span><span>Haotian Zhang</span></a>
     <nav aria-label="Case study">
-      <a href="#research">Research</a><a href="#backtest">Backtest</a><a href="#rolling">Rolling windows</a><a href="#trades">Trade ledger</a><a href="#sizing">Sizing</a>
+      <a href="#research">Research</a><a href="#backtest">Backtest</a><a href="#rolling">Rolling windows</a><a href="#trades">Trade ledger</a><a href="#sizing">Sizing</a><a href="#signal-diagrams">Signal diagrams</a>
     </nav>
     <a class="profile" href="https://github.com/hawtim">GitHub ↗</a>
   </header>
@@ -235,6 +235,21 @@
           <div><dt>Reconcile</dt><dd>Keep the model decision, order and fill as separate records. For a 24/7 venue, make the session boundary, funding and liquidation assumptions explicit.</dd></div>
         </dl>
         <p>The public case study includes the execution ledger and the decision interface. Entry and exit rules, model calibration and indicator source are private.</p>
+      </div>
+      <div class="signal-gallery" id="signal-diagrams">
+        <h3>Mean-reversion signal diagrams</h3>
+        <figure>
+          <figcaption><strong>Reversal after repeated tests of the low</strong><span>An early alert marks weakness. A later recovery after another test gives a clearer reversal indication.</span></figcaption>
+          <a href="images/mr-repeated-lows.png" class="signal-image" aria-label="View full-size diagram of a reversal after repeated tests of the low">
+            <img src="images/mr-repeated-lows.png" width="1672" height="941" loading="lazy" decoding="async" alt="Annotated candlestick illustration of repeated tests of the low, with early EB alerts, an EB recovery marker, and an ES exit marker after the rebound.">
+          </a>
+        </figure>
+        <figure>
+          <figcaption><strong>Direct rebound after an oversold move</strong><span>An early alert is followed by a quick recovery, an EBD reversal marker, and an ES marker as rebound momentum fades.</span></figcaption>
+          <a href="images/mr-direct-rebound.png" class="signal-image" aria-label="View full-size diagram of a direct rebound after an oversold move">
+            <img src="images/mr-direct-rebound.png" width="1672" height="941" loading="lazy" decoding="async" alt="Annotated candlestick illustration showing EB1 at the low, EBD during a quick recovery, and ES later in the rebound.">
+          </a>
+        </figure>
       </div>
     </section>
   </main>
