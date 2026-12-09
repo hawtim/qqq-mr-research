@@ -40,7 +40,7 @@
 
     <article class="strategy-case" id="qqq-mr" aria-labelledby="title">
       <nav class="case-nav" aria-label="QQQ 均值回归章节">
-        <a class="case-back" href="#strategies">← 策略目录</a><a href="#research">研究起点</a><a href="#backtest">回测表现</a><a href="#rolling">滚动窗口</a><a href="#trades">交易账本</a><a href="#sizing">仓位管理</a><a href="#signal-diagrams">信号示意</a>
+        <a class="case-back" href="#strategies">← 策略目录</a><a href="#research">研究起点</a><a href="#sma5">回归机制</a><a href="#backtest">回测表现</a><a href="#rolling">滚动窗口</a><a href="#trades">交易账本</a><a href="#sizing">仓位管理</a><a href="#signal-diagrams">信号示意</a>
       </nav>
       <section class="hero">
         <div>
@@ -93,6 +93,72 @@
               <div class="experiment-body"><p>早期硬止损实验限制了部分交易的亏损，也让一些交易在反弹前提前离场。在测试配置下，账户最大回撤反而增大。比较仓位时，我让各组沿用相同的进出场序列，以便单独检验调仓的效果。</p></div>
             </details>
           </div>
+        </div>
+      </section>
+
+      <section class="chapter report-chapter" id="sma5" aria-labelledby="sma5-title">
+        <div class="chapter-label"><p class="eyebrow">回归机制与买点</p><h3 id="sma5-title">为什么能回到 SMA5 上方？</h3></div>
+        <div class="chapter-body">
+          <p class="section-lead">站回 SMA5 有两条路径。价格反弹会缩小偏离，均线下移也会降低站回去的门槛。要判断反弹能否交易，得看价格相对实际买价涨了多少。</p>
+          <p>短期急跌可能混合了两种力量。集中卖出造成的流动性压力消退后，价格可以部分修复。若下跌反映新的基本面信息，价格也可能继续走低。学术研究将部分短期反转收益与提供流动性的补偿联系起来。这里用 QQQ 的历史价格检验反弹现象，无法从价格序列识别每次下跌的成因。 <a href="https://academic.oup.com/rfs/article-abstract/25/7/2005/1602153">Nagel，《Evaporating Liquidity》↗</a></p>
+          <div class="formula">
+            <p class="eyebrow">均线怎样移动</p>
+            <p class="sma-identity">SMA5 的单根变动 =（本根收盘价 − 五根前的收盘价）÷ 5</p>
+            <p>旧高价滚出窗口时，只要新收盘价比它低，SMA5 就会下移。把当前收盘价在不等式两边消掉，还能得到一个更直观的判据：本根收盘价高于 SMA5，等价于它高于此前四根 K 线的平均收盘价。日线和小时线用的是同一个公式，区别在于一根 K 线代表的时间。</p>
+          </div>
+          <div class="pull"><strong>举例。</strong> 价格从 98 反弹到 99，SMA5 从 102 下移到 98.8。价格已经站回均线，但如果买在 100，按 99 估值仍亏 1%，另有交易费用。</div>
+        </div>
+        <div class="report-tables">
+          <h4>日线和小时线的实际结果</h4>
+          <p class="report-note">起点统一定义为收盘价从 SMA5 上方或线上落到线下的那根 K 线。随后寻找第一次收盘站回 SMA5。第 5 根的平均涨跌按固定时点计算，包含从未站回的样本，且未扣交易费用。</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的日线与小时线回归统计">
+            <table>
+              <caption>QQQ 跌破后的站回频率与价格表现</caption>
+              <thead><tr><th scope="col">周期与区间</th><th scope="col">跌破事件</th><th scope="col">5 根内站回</th><th scope="col">10 根内站回</th><th scope="col">第 5 根平均涨跌</th><th scope="col">同期全体起点均值</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">日线 · 全区间</th><td>871</td><td>733（84.16%）</td><td>859（98.62%）</td><td>+0.16%</td><td>+0.22%</td></tr>
+                <tr><th scope="row">日线 · 近两年</th><td>58</td><td>50（86.21%）</td><td>58（100.00%）</td><td>+0.10%</td><td>+0.27%</td></tr>
+                <tr class="focus-row"><th scope="row">小时线 · 近两年</th><td>398</td><td>300（75.38%）</td><td>382（95.98%）</td><td>−0.03%</td><td>+0.03%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-note">在 5 根内站回的事件中，全区间日线有 <strong>120 / 733</strong> 次、小时线有 <strong>40 / 300</strong> 次的站回收盘价仍未高于跌破时的收盘价。另有日线 122 次、小时线 56 次虽然上涨，却仍低于跌破时的 SMA5。单凭「站回」会把这些情况都计成成功。</p>
+          <details class="method-detail">
+            <summary>数据范围与统计口径</summary>
+            <p>日线全区间从 2000 年 1 月 3 日起。近两年样本从 2024 年 12 月 10 日起。数据均截至 2026 年 12 月 8 日，事件须有完整的后续 10 根 K 线。同期全体起点均值用满足同样数据完整性要求的所有起点计算。</p>
+            <p>小时线使用美东常规交易时段的 3,430 根 K 线，覆盖 490 个交易日。普通交易日最后一根为半小时。排除提前收盘或数据缺失的交易日，计算窗口不跨越这些缺口。5 根小时 K 线指 5 根交易时段内的 K 线，可以跨正常隔夜。 <a href="https://finance.yahoo.com/quote/QQQ/history/">行情来源 ↗</a></p>
+          </details>
+
+          <h4>什么支持这套日线策略？</h4>
+          <p class="report-note">每个实际策略样本匹配同月一个没有安排次日开仓的对照日，要求两者当日收盘均低于 SMA5，并选择相对均线偏离最接近的对照。两组都从次日开盘计入成本，在第 5 根日线收盘按含假设卖出费用的净值比较。</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的日线入场样本对照">
+            <table>
+              <caption>固定五根日线持有期 · 295 对样本</caption>
+              <thead><tr><th scope="col">样本</th><th scope="col">平均净收益</th><th scope="col">净收益中位数</th><th scope="col">盈利样本数</th></tr></thead>
+              <tbody>
+                <tr class="focus-row"><th scope="row">策略入场样本</th><td>+0.74%</td><td>+0.91%</td><td>177 / 295</td></tr>
+                <tr><th scope="row">同月、偏离最接近的对照</th><td>+0.52%</td><td>+0.56%</td><td>173 / 295</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-note">策略入场样本平均领先约 0.21 个百分点，盈利样本只多 4 笔。这里有 274 个不同的对照日期，部分对照日重复使用，持有窗口也会重叠。这是回溯样本中入场筛选的增量证据，日线指标和小时线买点仍需各自验证。</p>
+
+          <h4>买高一点，利润会少多少？</h4>
+          <p class="report-note">原回测的 295 笔交易中，292 笔持有期间收盘站回 SMA5。其中 <strong>73 笔</strong>在首次站回时，按该收盘价扣掉卖出费后仍未达到进场成本；站回后最终以非正收益出场的共有 <strong>88 笔</strong>。</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的入场价格敏感性">
+            <table>
+              <caption>保持原交易日期、出场价和费率，对全部入场价统一加价</caption>
+              <thead><tr><th scope="col">入场价提高</th><th scope="col">盈利笔数</th><th scope="col">胜率</th><th scope="col">平均单笔净收益</th><th scope="col">盈利因子</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">0%（原始回测）</th><td>204 / 295</td><td>69.15%</td><td>+1.36%</td><td>2.96</td></tr>
+                <tr><th scope="row">+0.25%</th><td>190 / 295</td><td>64.41%</td><td>+1.10%</td><td>2.43</td></tr>
+                <tr><th scope="row">+0.50%</th><td>179 / 295</td><td>60.68%</td><td>+0.85%</td><td>1.99</td></tr>
+                <tr class="focus-row"><th scope="row">+1.00%</th><td>153 / 295</td><td>51.86%</td><td>+0.35%</td><td>1.33</td></tr>
+                <tr><th scope="row">+2.00%</th><td>113 / 295</td><td>38.31%</td><td>−0.63%</td><td>0.61</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-note">统一加价 1% 会让 51 笔原本盈利的交易变为持平或亏损。这个压力测试只衡量入场成本对结果的影响。若改用等待、限价或小时线择时，还需要重新模拟成交率、错过的反弹和实际出场路径。</p>
         </div>
       </section>
 
