@@ -1,127 +1,111 @@
-const canvas = document.querySelector("#curve");
-const context = canvas.getContext("2d");
-const scrubber = document.querySelector("#chart-scrubber");
-const plot = document.querySelector(".chart-plot");
-const buttons = document.querySelectorAll("[data-mode]");
-const chartValue = document.querySelector("#chart-value");
-const chartBenchmark = document.querySelector("#chart-benchmark");
-const chartDate = document.querySelector("#chart-date");
-const dateFormat = new Intl.DateTimeFormat("zh-CN", {dateStyle: "medium", timeZone: "UTC"});
-const lines = [
-  {key: "buyHold", color: "#e3b980"},
-  {key: "strategy", color: "#b8f1b0"},
-];
-const axes = {
-  log: {min: .1, max: 55, ticks: [.1, .3, 1, 3, 10, 30], transform: Math.log},
-  linear: {min: 0, max: 48, ticks: [0, 10, 20, 30, 40], transform: Number},
-};
+(() => {
+  const canvas = document.querySelector("#curve");
+  const ctx = canvas.getContext("2d");
+  const slider = document.querySelector("#chart-scrubber");
+  const note = document.querySelector("#chart-note");
+  const buttons = document.querySelectorAll("[data-mode], [data-start]");
+  const left = 40, right = 17;
+  let periods, rows, mode = "log", start = "2000";
+  const isDrawdown = () => mode === "drawdown";
+  const format = value => isDrawdown() ? (100 * value).toFixed(2) + "%" : value.toFixed(2) + "×";
 
-let rows = [];
-let mode = "log";
-
-function render() {
-  if (!rows.length || !context) return;
-  const {width, height} = canvas.getBoundingClientRect();
-  if (!width || !height) return;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  context.scale(dpr, dpr);
-
-  const left = 34;
-  const right = width - 8;
-  const top = 10;
-  const bottom = height - 23;
-  const {min, max, ticks, transform} = axes[mode];
-  const first = rows[0].time;
-  const elapsed = rows.at(-1).time - first;
-  const x = (time) => left + (time - first) / elapsed * (right - left);
-  const y = (value) => bottom - (transform(value) - transform(min)) / (transform(max) - transform(min)) * (bottom - top);
-
-  context.font = "10px ui-monospace, monospace";
-  context.fillStyle = "#bdd3c6";
-  context.strokeStyle = "#36554b";
-  for (const tick of ticks) {
-    const gridY = y(tick);
-    context.beginPath();
-    context.moveTo(left, gridY);
-    context.lineTo(right, gridY);
-    context.stroke();
-    context.fillText(`${tick}×`, 0, gridY + 3);
+  function draw() {
+    if (!rows || !ctx) return;
+    const {width, height} = canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.scale(scale, scale);
+    const ticks = isDrawdown() ? [-100, -80, -60, -40, -20, 0] :
+      mode === "log" ? [0.1, 0.3, 1, 3, 10, 30, 60] :
+      start === "2000" ? [0, 10, 20, 30, 40, 50] : [0, 4, 8, 12, 16, 20];
+    const transform = mode === "log" ? Math.log : Number;
+    const min = transform(ticks[0]), max = transform(ticks.at(-1));
+    const x = i => left + i * (width - left - right) / (rows.length - 1);
+    const y = v => 10 + (max - transform(v)) * (height - 37) / (max - min);
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = "#aec0cc";
+    for (const tick of ticks) {
+      ctx.fillText(tick + (isDrawdown() ? "%" : "×"), 0, y(tick) + 4);
+      ctx.fillRect(left, y(tick), width-left-right, 0.24);
+    }
+    ctx.textAlign = "center";
+    const steps = Math.min(6, Math.floor((width-left-right) / 54));
+    for (let j=0; j<=steps; j++) {
+      const i = Math.round(j * (rows.length - 1) / steps);
+      ctx.fillText(rows[i][0].slice(0,4), x(i), height-4);
+    }
+    const selected = Number(slider.value);
+    const point = rows[selected];
+    ctx.fillRect(x(selected), 9, .75, height-35);
+    for (const [k, color, target] of [[2,"#ffc98a","chart-benchmark"],[1,"#56e1c1","chart-value"]]) {
+      const col = isDrawdown() ? k + 2 : k;
+      const plotY = row => y(row[col] * (isDrawdown() ? 100 : 1));
+      ctx.beginPath();
+      rows.forEach((row,i) => ctx.lineTo(x(i), plotY(row)));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.85;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x(selected), plotY(point), 3.5, 0, Math.PI*2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      document.getElementById(target).textContent = format(point[col]);
+    }
+    document.querySelector("#chart-date").textContent = isDrawdown() ? point[0].slice(0,7) : point[0];
+    slider.setAttribute("aria-valuetext", document.querySelector(".reading").innerText);
   }
-  context.textAlign = "center";
-  for (const year of [2000, 2005, 2010, 2015, 2020, 2026]) {
-    const labelX = Math.min(right - 6, x(Date.UTC(year, 0, 3)));
-    context.fillText(String(year), labelX, height - 5);
-  }
 
-  for (const {key, color} of lines) {
-    context.beginPath();
-    rows.forEach((row, i) => {
-      if (i === 0) context.moveTo(x(row.time), y(row[key]));
-      else context.lineTo(x(row.time), y(row[key]));
+  function update() {
+    const {months, start: date} = periods[start];
+    // Each tuple contains period end, both account values, and the two intra-month drawdown minima.
+    rows = isDrawdown() ? months : [[date,1,1], ...months];
+    slider.max = rows.length - 1;
+    slider.value = slider.max;
+    document.querySelector("#chart-title").textContent = isDrawdown() ? "月内最深回撤" : "账户净值";
+    note.textContent = isDrawdown() ?
+      "每月取最深的收盘回撤，相对账户此前的历史高点计算，两者可能发生在不同日期。" :
+      "起始净值为 1，按月末及期末收盘净值绘制。";
+    const report = document.querySelectorAll("#backtest tbody tr");
+    const offset = start === "2000" ? 0 : 2;
+    document.querySelectorAll("#snapshot tbody tr").forEach((row,i) => {
+      const column = [1,3,4][i];
+      for (const j of [0,1]) row.cells[j+1].textContent = report[offset+j].cells[column].textContent;
     });
-    context.strokeStyle = color;
-    context.lineWidth = 1.8;
-    context.stroke();
+    document.querySelector("#verdict").textContent = start === "2000" ?
+      "2000 年起，策略的年化收益更高，最大回撤更小。把起点移到 2010 年，买入持有的年化收益反超。" :
+      "2010 年起，策略年化收益落后买入持有 5.72 个百分点，最大回撤仍较小。降低持仓时间也有错过上涨的代价。";
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.start === start || b.dataset.mode === mode));
+    draw();
   }
 
-  const selected = rows[Number(scrubber.value)];
-  const cursor = x(selected.time);
-  context.beginPath();
-  context.moveTo(cursor, top);
-  context.lineTo(cursor, bottom);
-  context.strokeStyle = "#a6cead90";
-  context.lineWidth = 1;
-  context.stroke();
-  for (const {key, color} of lines) {
-    context.beginPath();
-    context.arc(cursor, y(selected[key]), 3, 0, Math.PI * 2);
-    context.fillStyle = color;
-    context.fill();
+  for (const b of buttons) {
+    b.disabled = true;
+    b.addEventListener("click", () => {
+      mode = b.dataset.mode || mode;
+      start = b.dataset.start || start;
+      update();
+    });
   }
-  chartValue.textContent = `${selected.strategy.toFixed(2)}×`;
-  chartBenchmark.textContent = `买入持有 ${selected.buyHold.toFixed(2)} 倍`;
-  chartDate.textContent = dateFormat.format(selected.time);
-  scrubber.setAttribute("aria-valuetext", `${chartDate.textContent}，策略 ${chartValue.textContent}，${chartBenchmark.textContent}`);
-}
-
-for (const button of buttons) {
-  button.addEventListener("click", () => {
-    mode = button.dataset.mode;
-    for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
-    render();
-  });
-}
-
-scrubber.addEventListener("input", render);
-plot.addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "mouse" || !rows.length) return;
-  const bounds = canvas.getBoundingClientRect();
-  const fraction = (event.clientX - bounds.left - 34) / (bounds.width - 42);
-  const time = rows[0].time + fraction * (rows.at(-1).time - rows[0].time);
-  const nearest = rows.reduce((best, row, i) => Math.abs(row.time - time) < Math.abs(rows[best].time - time) ? i : best, 0);
-  if (Number(scrubber.value) !== nearest) {
-    scrubber.value = nearest;
-    render();
+  slider.addEventListener("input", draw);
+  function inspect(event) {
+    if (!rows) return;
+    const box = canvas.getBoundingClientRect();
+    const ratio = (event.clientX - box.left - left) / (box.width - left - right);
+    slider.value = Math.round(ratio * (rows.length - 1));
+    draw();
   }
-});
-
-new ResizeObserver(render).observe(plot);
-
-async function loadChart() {
-  try {
-    const response = await fetch("artifacts/annual-equity.json");
-    if (!response.ok) throw new Error("无法读取净值数据");
-    rows = (await response.json()).map((row) => ({...row, time: Date.parse(row.date)}));
-    scrubber.max = rows.length - 1;
-    scrubber.value = scrubber.max;
-    scrubber.disabled = false;
-    render();
-  } catch {
-    document.querySelector("#chart-note").textContent = "暂时无法加载图表，完整区间的结果见回测对照表。";
-    for (const button of buttons) button.disabled = true;
-  }
-}
-
-loadChart();
+  canvas.addEventListener("pointerdown", inspect);
+  canvas.addEventListener("pointermove", e => { if (e.pointerType === "mouse") inspect(e); });
+  new ResizeObserver(draw).observe(canvas);
+  fetch("artifacts/monthly.json").then(response => {
+    if (!response.ok) throw new Error();
+    return response.json();
+  }).then(data => {
+    periods = data;
+    update();
+    slider.disabled = false;
+    for (const b of buttons) b.disabled = false;
+  }).catch(() => { note.textContent = "图表暂时不可用，请查看下方回测对照表。"; });
+})();

@@ -3,102 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>量化策略研究</title>
-  <meta name="description" content="按策略查阅独立量化研究，包括研究假设、历史回测、交易记录与风险验证。">
-  <meta property="og:title" content="量化策略研究">
-  <meta property="og:description" content="从研究假设、历史回测到仓位与风险验证，按策略查阅独立量化研究。">
+  <title>QQQ 均值回归策略研究 · 回测与风险分析</title>
+  <meta name="description" content="从 2000 年起检验 QQQ 超跌后的价格修复。比较两个回测起点、1,068 个滚动窗口与 295 笔模拟交易，分析入场成本和尾部风险。">
+  <meta property="og:title" content="QQQ 均值回归策略研究">
+  <meta property="og:description" content="超跌反弹能否转化为净收益？从研究假设、执行成本到完整交易记录。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hawtim.github.io/qqq-mr-research/">
-  <meta name="theme-color" content="#f4f2e9">
+  <meta name="theme-color" content="#fbfcfd">
   <link rel="stylesheet" href="style.css">
   <script defer src="chart.js"></script>
   <script defer src="reports.js"></script>
-  <script defer src="h3-reports.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
-  <header class="top wrap">
-    <a class="brand" href="#main">量化策略研究</a>
-    <a class="profile" href="https://github.com/hawtim">GitHub ↗</a>
-  </header>
-  <main id="main" class="wrap">
-    <section class="strategy-directory" id="strategies" aria-labelledby="directory-title">
-      <div>
-        <h1 id="directory-title">量化策略研究</h1>
-        <p class="lead">按策略查阅研究假设、历史回测和风险验证。</p>
-      </div>
-      <ul class="strategy-grid" aria-label="策略目录">
-        <li>
-          <a class="strategy-link" href="#qqq-mr">
-            <div class="strategy-meta"><span>美股 ETF · 日线</span><span class="strategy-status">研究中</span></div>
-            <h2>QQQ 均值回归</h2>
-            <p>检验超跌后的短线反弹，评估底部覆盖率、回测表现与仓位风险。</p>
-            <span class="strategy-open">查看研究 ↓</span>
-          </a>
-        </li>
-        <li>
-          <a class="strategy-link" href="#qqq-h3">
-            <div class="strategy-meta"><span>美股 ETF · 日线</span><span class="strategy-status">研究中</span></div>
-            <h2>QQQ 趋势跟踪</h2>
-            <p>在日线趋势中保护浮盈，比较 H3-A 和 H3-B 的收益、回撤和买回成本。</p>
-            <span class="strategy-open">查看研究 ↓</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <article class="strategy-case" id="qqq-mr" aria-labelledby="title">
-      <nav class="case-nav" aria-label="QQQ 均值回归章节">
-        <a class="case-back" href="#strategies">← 策略目录</a><a href="#research">研究起点</a><a href="#sma5">回归机制</a><a href="#backtest">回测表现</a><a href="#rolling">滚动窗口</a><a href="#trades">交易账本</a><a href="#sizing">仓位管理</a><a href="#signal-diagrams">信号示意</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="#qqq-mr">量化策略研究</a>
+      <nav aria-label="研究章节">
+        <a href="#qqq-mr" aria-current="location">概览</a>
+        <a href="#research">研究假设</a><a href="#sma5">回归机制</a><a href="#bottoms">底部覆盖</a>
+        <a href="#backtest">回测</a><a href="#rolling">滚动窗口</a><a href="#sizing">仓位风险</a>
+        <a href="#trades">交易账本</a><a href="#indicator">指标设计</a>
       </nav>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">QQQ 均值回归</p>
-          <h2 class="strategy-title" id="title">QQQ 超跌后，<br><em>会反弹吗？</em></h2>
-          <p class="lead">我用 QQQ 的历史行情检验短期急跌后能否反复出现可交易的反弹，统计策略覆盖了多少次机会，再根据逐笔交易的盈亏分布研究每次该用多大仓位。</p>
-          <div class="actions"><a class="button primary" href="#research">查看研究过程 ↓</a><a class="button" href="#backtest">对比买入持有 ↗</a></div>
-        </div>
-        <figure class="chart-card" id="chart-card">
-          <div class="chart-head">
-            <div><p class="eyebrow">2000 年 1 月至 2026 年 12 月</p><h3>1 美元如何增长</h3></div>
-            <div class="chart-mode" role="group" aria-label="图表刻度">
-              <button type="button" aria-pressed="true" data-mode="log">对数</button><button type="button" aria-pressed="false" data-mode="linear">线性</button>
+      <a class="repo" href="https://github.com/hawtim/qqq-mr-research">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <article id="qqq-mr" aria-labelledby="title">
+      <section class="hero" aria-labelledby="title">
+        <div class="meta"><span>美股 ETF　/　日线　/　仅做多</span><span>历史回测　截至 2026-12-08</span></div>
+        <h1 id="title">QQQ 均值回归策略</h1>
+        <p class="lead">急跌后的反弹能否覆盖交易成本，跑赢长期持有？我分别检验买点、成交成本和仓位风险。</p>
+        <div class="dashboard">
+          <figure class="chart-card" id="chart-card">
+            <div class="chart-head">
+              <h2 id="chart-title">账户净值</h2>
+              <div class="choice" role="group" aria-label="图表视图">
+                <button type="button" aria-pressed="true" data-mode="log">对数</button>
+                <button type="button" aria-pressed="false" data-mode="linear">线性</button>
+                <button type="button" aria-pressed="false" data-mode="drawdown">回撤</button>
+              </div>
             </div>
-          </div>
-          <div class="chart-reading"><strong id="chart-value">44.08×</strong><span id="chart-benchmark">买入持有 8.02 倍</span><span id="chart-date">2026 年 12 月 8 日</span></div>
-          <div class="chart-plot"><canvas id="curve" aria-hidden="true"></canvas></div>
-          <label class="sr-only" for="chart-scrubber">浏览年末及期末净值</label>
-          <input id="chart-scrubber" type="range" min="0" max="1" value="1" disabled aria-describedby="chart-note">
-          <figcaption id="chart-note"><span class="legend strategy"></span> 策略 <span class="legend benchmark"></span> 买入持有 QQQ <span class="chart-separator">·</span> 年末及期末净值</figcaption>
-          <noscript><p class="chart-fallback">完整区间的结果见下方回测对照表。</p></noscript>
-        </figure>
-      </section>
-
-      <section class="summary" aria-label="研究结果摘要">
-        <div><span>全区间策略年化收益</span><strong>15.10%</strong><p>买入持有 QQQ 年化收益 8.04%</p></div>
-        <div><span>覆盖的局部底部</span><strong>226 / 403</strong><p>按主要事后统计口径，覆盖率为 56.08%</p></div>
-        <div><span>QQQ 已平仓交易</span><strong>295</strong><p>胜率 69.15% · 平均盈亏比 1.32</p></div>
-        <div><span>最大收盘回撤</span><strong>−21.21%</strong><p>买入持有最大回撤为 −82.96%</p></div>
+            <div class="reading">
+              <span class="mr">MR 策略 <b id="chart-value">44.08×</b></span>
+              <span class="hold">买入持有 <b id="chart-benchmark">8.02×</b></span>
+              <time id="chart-date">2026-12-08</time>
+            </div>
+            <div class="chart-plot"><canvas id="curve" aria-hidden="true"></canvas></div>
+            <label class="sr-only" for="chart-scrubber">按月浏览策略与买入持有的表现</label>
+            <input id="chart-scrubber" type="range" min="0" max="1" value="1" disabled aria-describedby="chart-note">
+            <figcaption id="chart-note">起始净值为 1，按月末及期末收盘净值绘制。</figcaption>
+            <noscript>请启用 JavaScript 查看图表，或直接阅读下方回测表。</noscript>
+          </figure>
+          <section class="comparison" aria-label="不同回测起点的结果">
+            <div class="chart-head">
+              <h2>回测起点</h2>
+              <div class="choice" role="group" aria-label="回测起点">
+                <button type="button" aria-pressed="true" data-start="2000">2000 年</button>
+                <button type="button" aria-pressed="false" data-start="2010">2010 年</button>
+              </div>
+            </div>
+            <div aria-live="polite">
+              <table id="snapshot">
+                <thead><tr><th scope="col">指标</th><th scope="col">MR 策略</th><th scope="col">买入持有</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">年化收益</th><td>15.10%</td><td>8.04%</td></tr>
+                  <tr><th scope="row">最大回撤</th><td>−21.21%</td><td>−82.96%</td></tr>
+                  <tr><th scope="row">期末净值</th><td>44.08×</td><td>8.02×</td></tr>
+                </tbody>
+              </table>
+              <p id="verdict">2000 年起，策略的年化收益更高，最大回撤更小。把起点移到 2010 年，买入持有的年化收益反超。</p>
+            </div>
+            <a href="#backtest">查看两段回测与成交假设 ↓</a>
+          </section>
+        </div>
+        <p class="footnote">仅概览随起点切换。两个起点均从空仓独立模拟，基准为买入并持有 QQQ。无杠杆，单边费用 0.05%，现金不计息。</p>
       </section>
 
       <section class="chapter" id="research">
-        <div class="chapter-label"><p class="eyebrow">研究起点</p><h3>什么是均值回归？</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>01</span> 研究起点</p><h2>什么是均值回归？</h2></div>
         <div class="chapter-body">
-          <p class="section-lead">均值回归指价格明显偏离随时间变化的参考水平后，出现部分回归的倾向。我的假设是，集中卖出可能暂时把 QQQ 压低，使接下来的几个交易日出现可交易的反弹。</p>
-          <p>下跌也可能反映新信息，价格因此继续走低。我把反弹视为需要验证的条件假设，用历史行情检验，并保留固定的策略基准和买入持有 QQQ 的对照。</p>
-          <h4>三个研究问题</h4>
+          <p class="section-lead">均值回归是指价格偏离近期平均水平后，有时会向它靠拢。我的问题是，QQQ 急跌后，价格本身能反弹多少？</p>
+          <p>集中卖出可能带来暂时的流动性压力，卖压缓解后价格有机会修复。新信息也可能让价格持续下跌。仅凭行情很难识别每次急跌的原因，所以我用三个可检验的问题决定是否保留一个想法。<a href="https://www.nber.org/papers/w17653">相关研究 · Nagel，短期反转与流动性 ↗</a></p>
           <dl class="rule-grid">
-            <div><dt>机会在哪里？</dt><dd>独立于交易规则定义局部底部，统计覆盖率，再改变观察窗口，检验结果对定义有多敏感。</dd></div>
-            <div><dt>反弹能否交易？</dt><dd>信号确认后，按下一交易日模拟成交，并在同一期间、用同一复权价格与买入持有比较。</dd></div>
-            <div><dt>每次该用多少仓位？</dt><dd>按入场时已经可知的信息给历史交易分组，估计盈亏比和尾部亏损，再用相同平均资金暴露的固定仓位做对照。</dd></div>
+            <div><dt><a href="#sma5">价格真的反弹了吗？ ↓</a></dt><dd>日线跌破五日均线后，有 733 次在五天内站回，其中 120 次仍未高于跌破时的价格。</dd></div>
+            <div><dt><a href="#rolling">超额收益稳定吗？ ↓</a></dt><dd>264 个五年窗口中，策略有 99 个跑赢买入持有，全部窗口的回撤都更小。</dd></div>
+            <div><dt><a href="#sizing">动态调仓有用吗？ ↓</a></dt><dd>匹配平均资金暴露后，固定仓位的收益更高、回撤更小。动态仓位暂时保留为实验。</dd></div>
           </dl>
+          <h3>哪些想法没有进入基准回测？</h3>
+          <p class="report-note">以下是早期探索，样本和成交假设各异，单独记录研究决策。</p>
           <div class="experiment-log">
             <details>
-              <summary>为什么固定信号和成交时点？ <span>成交假设</span></summary>
-              <div class="experiment-body"><p>早期实验在信号日收盘成交时表现更好，但成交假设用到了该收盘时才完整确定的 K 线。另一个四小时线实验采用两种持仓计时口径，盈利因子分别为 0.76 和 0.83，同区间日线对照为 2.15。因此报告采用日线决策、下一交易日成交。</p></div>
+              <summary>只等第二次超跌，能否买得更低？</summary>
+              <div class="experiment-body">在后来再次探底的样本中，第二次入场有机会买得更低。但在第一次信号出现时，我还不知道会不会有第二次。只等第二次会漏掉直接反弹的行情，因此我保留首次信号，并用完整账户衡量等待的机会成本。</div>
             </details>
             <details>
-              <summary>为什么分开验证退出和仓位？ <span>反例检验</span></summary>
+              <summary>改用小时线，能否改善成交？</summary>
+              <div class="experiment-body">2022 年 10 月至 2026 年 11 月的 40 笔样本中，只有 9 笔改变了入场时间，其中 2 笔优于原方案。样本太少，暂时沿用收盘确认、下一交易日开盘成交的假设。</div>
+            </details>
+
+            <details>
+              <summary>能否用当天收盘价直接成交？</summary>
+              <div class="experiment-body"><p>早期实验在信号日收盘成交时表现更好，但成交假设用到了该收盘时才完整确定的 K 线。要先知道完整收盘价，再用同一价格成交，实际执行时很难保证。因此我把成交推迟到下一交易日开盘。</p></div>
+            </details>
+            <details>
+              <summary>硬止损能降低账户回撤吗？</summary>
               <div class="experiment-body"><p>早期硬止损实验限制了部分交易的亏损，也让一些交易在反弹前提前离场。在测试配置下，账户最大回撤反而增大。比较仓位时，我让各组沿用相同的进出场序列，以便单独检验调仓的效果。</p></div>
             </details>
           </div>
@@ -106,19 +115,18 @@
       </section>
 
       <section class="chapter report-chapter" id="sma5" aria-labelledby="sma5-title">
-        <div class="chapter-label"><p class="eyebrow">回归机制与买点</p><h3 id="sma5-title">为什么能回到 SMA5 上方？</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>02</span> 回归机制与买点</p><h2 id="sma5-title">站回五周期均线，就能赚钱吗？</h2></div>
         <div class="chapter-body">
-          <p class="section-lead">站回 SMA5 有两条路径。价格反弹会缩小偏离，均线下移也会降低站回去的门槛。要判断反弹能否交易，得看价格相对实际买价涨了多少。</p>
-          <p>短期急跌可能混合了两种力量。集中卖出造成的流动性压力消退后，价格可以部分修复。若下跌反映新的基本面信息，价格也可能继续走低。学术研究将部分短期反转收益与提供流动性的补偿联系起来。这里用 QQQ 的历史价格检验反弹现象，无法从价格序列识别每次下跌的成因。 <a href="https://academic.oup.com/rfs/article-abstract/25/7/2005/1602153">Nagel，《Evaporating Liquidity》↗</a></p>
+          <p class="section-lead">SMA5 是最近五根 K 线收盘价的简单平均。价格反弹会缩小偏离，均线下移也会降低站回去的门槛。要判断反弹能否交易，得看价格相对实际买价涨了多少。</p>
           <div class="formula">
             <p class="eyebrow">均线怎样移动</p>
             <p class="sma-identity">SMA5 的单根变动 =（本根收盘价 − 五根前的收盘价）÷ 5</p>
             <p>旧高价滚出窗口时，只要新收盘价比它低，SMA5 就会下移。把当前收盘价在不等式两边消掉，还能得到一个更直观的判据：本根收盘价高于 SMA5，等价于它高于此前四根 K 线的平均收盘价。日线和小时线用的是同一个公式，区别在于一根 K 线代表的时间。</p>
           </div>
-          <div class="pull"><strong>举例。</strong> 价格从 98 反弹到 99，SMA5 从 102 下移到 98.8。价格已经站回均线，但如果买在 100，按 99 估值仍亏 1%，另有交易费用。</div>
+          <div class="pull"><strong>举例。</strong> 连续六次收盘价依次为 115、100、99、98、98、99。最后一天价格从 98 反弹到 99，SMA5 从 102 下移到 98.8。价格已经站回均线，但如果买在 100，按 99 估值仍亏 1%，另有交易费用。</div>
         </div>
         <div class="report-tables">
-          <h4>日线和小时线的实际结果</h4>
+          <h3>跌破后，多久能站回均线？</h3>
           <p class="report-note">起点统一定义为收盘价从 SMA5 上方或线上落到线下的那根 K 线。随后寻找第一次收盘站回 SMA5。第 5 根的平均涨跌按固定时点计算，包含从未站回的样本，且未扣交易费用。</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的日线与小时线回归统计">
             <table>
@@ -138,7 +146,7 @@
             <p>小时线使用美东常规交易时段的 3,430 根 K 线，覆盖 490 个交易日。普通交易日最后一根为半小时。排除提前收盘或数据缺失的交易日，计算窗口不跨越这些缺口。5 根小时 K 线指 5 根交易时段内的 K 线，可以跨正常隔夜。 <a href="https://finance.yahoo.com/quote/QQQ/history/">行情来源 ↗</a></p>
           </details>
 
-          <h4>什么支持这套日线策略？</h4>
+          <h3>同月、偏离均线幅度相近时，筛选买点有用吗？</h3>
           <p class="report-note">每个实际策略样本匹配同月一个没有安排次日开仓的对照日，要求两者当日收盘均低于 SMA5，并选择相对均线偏离最接近的对照。两组都从次日开盘计入成本，在第 5 根日线收盘按含假设卖出费用的净值比较。</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的日线入场样本对照">
             <table>
@@ -150,9 +158,9 @@
               </tbody>
             </table>
           </div>
-          <p class="report-note">策略入场样本平均领先约 0.21 个百分点，盈利样本只多 4 笔。这里有 274 个不同的对照日期，部分对照日重复使用，持有窗口也会重叠。这是回溯样本中入场筛选的增量证据，日线指标和小时线买点仍需各自验证。</p>
+          <p class="report-note">策略入场样本按未舍入数据计算，平均领先约 0.21 个百分点，盈利样本只多 4 笔。这里有 274 个不同的对照日期，部分对照日重复使用，持有窗口也会重叠。这是回溯样本中入场筛选的增量证据，日线指标和小时线买点仍需各自验证。</p>
 
-          <h4>买高一点，利润会少多少？</h4>
+          <h3>买高一点，利润会少多少？</h3>
           <p class="report-note">原回测的 295 笔交易中，292 笔持有期间收盘站回 SMA5。其中 <strong>73 笔</strong>在首次站回时，按该收盘价扣掉卖出费后仍未达到进场成本；站回后最终以非正收益出场的共有 <strong>88 笔</strong>。</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的入场价格敏感性">
             <table>
@@ -172,7 +180,7 @@
       </section>
 
       <section class="chapter" id="bottoms">
-        <div class="chapter-label"><p class="eyebrow">历史底部统计</p><h3>策略覆盖了多少个底部？</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>03</span> 历史底部统计</p><h2>策略覆盖了多少个底部？</h2></div>
         <div class="chapter-body">
           <p class="section-lead">从 1999 年 3 月成立到 2026 年 12 月 8 日，QQQ 在 6,981 个交易日中出现了 415 个局部底部。自 2000 年 1 月开始的回测区间内有 403 个，策略覆盖了其中 226 个。</p>
           <p>将复权收盘价严格低于前后各 5 个交易日的日期定义为局部底部。如果策略在底部当天收盘时持仓，或在随后 3 个交易日内开仓，就计为覆盖。只统计底部当天及随后 3 个交易日新开仓时，403 个底部中有 136 个符合条件。</p>
@@ -192,7 +200,7 @@
       </section>
 
       <section class="chapter" id="backtest">
-        <div class="chapter-label"><p class="eyebrow">历史回测</p><h3>同一只 QQQ，两条净值曲线</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>04</span> 历史回测</p><h2>收益排名取决于回测起点</h2></div>
         <div class="chapter-body">
           <p class="section-lead">从 2000 年 1 月 3 日到 2026 年 12 月 8 日，纯 QQQ 策略把 1 美元变成了 44.08 美元，同期买入持有为 8.02 美元。若从 2010 年 1 月开始，买入持有的收益更高，策略的回撤仍然更小。</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的历史回测对照表">
@@ -207,23 +215,33 @@
               </tbody>
             </table>
           </div>
-          <p>全区间基准每次交易投入全部可用资金，日均收盘资金暴露为 24.51%。295 笔已平仓交易的平均净收益为 +1.36%，盈利因子为 2.96，最差单笔已实现收益为 −16.37%。按持仓期间的每日最低价计算，最不利变动为 −23.40%。</p>
-          <details class="method-detail" open>
-            <summary>数据、成交与复现</summary>
-            <p>两种方案在同一交易日开盘时以 1 美元为起点，使用同一组复权开盘价、最高价、最低价和收盘价，并在同一天收盘估值。策略在下一常规交易时段开盘模拟成交，每次计入 5 个基点的费用。买入持有计入初始买入费用，期末按收盘价估值。闲置现金收益为零，回撤按每日收盘净值计算。费用模型只计入前述交易费，税费、额外价差和滑点需另行评估。</p>
-            <p>两套实现对齐了全区间净值、回撤和交易笔数。最近 80 个交易日的未复权开盘、最高、最低和收盘价与纳斯达克数据的差异均在 1 美分以内，其中包括 12 月 8 日的常规时段收盘。本报告使用历史数据进行回测。 <a href="https://finance.yahoo.com/quote/QQQ/history/">行情数据 ↗</a> · <a href="https://www.nasdaq.com/market-activity/etf/qqq/historical">近期行情核对 ↗</a> · <a href="https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html">基金成立日期 ↗</a></p>
+          <p>全区间 MR 每次交易投入全部可用资金，日均收盘资金暴露为 24.51%。买入持有几乎始终满仓，两者的风险暴露不同。仅凭回撤较小，无法判断择时贡献了多少。</p>
+          <details class="method-detail">
+            <summary>数据来源、成交时点与核验范围</summary>
+            <p>日线数据从 1999 年 3 月 10 日起用于指标预热。两组回测分别从 2000 年 1 月 3 日、2010 年 1 月 4 日开始，初始资金均为 1 美元，使用同一组复权开盘价、最高价、最低价和收盘价，并在同一天收盘估值。策略在下一常规交易时段开盘模拟成交，每次计入 5 个基点的费用。买入持有计入初始买入费用，期末按收盘价估值。闲置现金收益为零，回撤按每日收盘净值计算。费用模型只计入前述交易费，税费、额外价差和滑点需另行评估。</p>
+            <p>两套实现对齐了全区间净值、回撤和交易笔数。最近 80 个交易日的未复权开盘、最高、最低和收盘价与纳斯达克数据的差异均在 1 美分以内，其中包括 12 月 8 日的常规时段收盘。这些核对覆盖价格与计算的一致性，未验证实盘成交或样本外表现。 <a href="https://finance.yahoo.com/quote/QQQ/history/">行情数据 ↗</a> · <a href="https://www.nasdaq.com/market-activity/etf/qqq/historical">近期行情核对 ↗</a> · <a href="https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html">基金成立日期 ↗</a></p>
           </details>
-          <div class="artifact-links"><a href="artifacts/annual-equity.json" download>下载年末及期末净值数据（保留两位小数） ↓</a></div>
+          <div class="artifact-links"><a href="artifacts/annual-equity.json" download>年末净值 JSON ↓</a><a href="artifacts/monthly.json" download>月末净值与月内最深回撤 JSON ↓</a></div>
         </div>
       </section>
 
       <section class="chapter report-chapter" id="rolling">
-        <div class="chapter-label"><p class="eyebrow">滚动窗口</p><h3>换个起点，结果会怎样？</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>05</span> 滚动窗口</p><h2>任选五年，能跑赢几次？</h2></div>
         <div class="chapter-body">
-          <p class="section-lead">以每月为起点滚动比较，在四种窗口长度下，策略的年化收益中位数都低于买入持有，最大回撤中位数也都小于买入持有。</p>
+          <p class="section-lead">264 个五年窗口里，MR 有 99 个跑赢买入持有，占 37.50%。逐个比较这 264 个窗口，MR 的最大回撤每次都更小。</p>
           <p>每个窗口从当月首个交易日的收盘开始，到对应周年日当天或之后的第一个交易日收盘结束。两种方案都将起点收盘净值归一为 1，并沿用已有持仓。统计只纳入截至 2026 年 12 月 8 日的完整窗口。</p>
         </div>
         <div class="report-tables">
+          <div class="report-controls">
+            <label>窗口长度 <select id="window-years" disabled><option value="1">1 年</option><option value="3">3 年</option><option value="5" selected>5 年</option><option value="10">10 年</option></select></label>
+            <a href="artifacts/qqq-rolling-windows.csv" download>下载全部 1,068 个窗口 ↓</a>
+          </div>
+          <figure class="rolling-plot" hidden>
+            <h3>按起始月份看年化收益差</h3>
+            <p class="report-note" id="spread-result" aria-live="polite"></p>
+            <div id="spread"></div>
+            <figcaption>纵轴为 MR 年化收益减去买入持有年化收益，单位为百分点。零线上方表示 MR 领先，下方表示落后。相邻月份的窗口重叠，不能视作独立试验。</figcaption>
+          </figure>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的窗口汇总表">
             <table>
               <caption>1,068 个窗口汇总 · 策略 / 买入持有 QQQ</caption>
@@ -236,11 +254,8 @@
               </tbody>
             </table>
           </div>
-          <p class="report-note">最大回撤按每日收盘净值计算。相邻窗口存在重叠，历史最低值仅描述本次样本。两种方案的最差表现可能出现在不同窗口。</p>
-          <div class="report-controls">
-            <label>窗口长度 <select id="window-years" disabled><option value="1">1 年</option><option value="3">3 年</option><option value="5" selected>5 年</option><option value="10">10 年</option></select></label>
-            <a href="artifacts/qqq-rolling-windows.csv" download>下载全部 1,068 个窗口 ↓</a>
-          </div>
+          <p class="report-note">最大回撤按每日收盘净值计算。窗口相互重叠，历史最低值仅描述本次样本。两种方案的最差表现可能出现在不同窗口。</p>
+          <details class="ledger" id="window-detail"><summary>逐窗口明细</summary>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的逐窗口明细表">
             <table id="window-table">
               <caption>逐窗口明细 · 最新起点优先 · 成对数值依次为策略 / 买入持有</caption>
@@ -252,36 +267,12 @@
             <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
           </div>
           <p class="report-note">平仓笔数和胜率统计起始收盘之后、结束收盘及之前平仓的交易。跨入窗口的持仓只将窗口内的净值变化计入收益。平均资金暴露按窗口内后续各交易日收盘时已投入资金占账户净值的比例取平均。</p>
-        </div>
-      </section>
-
-      <section class="chapter report-chapter" id="trades">
-        <div class="chapter-label"><p class="eyebrow">QQQ 交易账本</p><h3>完整的逐笔交易记录</h3></div>
-        <div class="chapter-body">
-          <p class="section-lead">账本收录上文纯 QQQ 无杠杆回测的全部 295 笔已平仓交易，包含盈利与亏损。截至回测结束，账户为空仓。</p>
-          <p>进场成本和出场净价均为每股模拟成交价，已按拆分和分红复权，并计入单边 5 个基点的费用。持仓最不利变动按持仓期间的每日最低价计算。账户净值从 1 起算，每次出场后记录。</p>
-        </div>
-        <div class="report-tables">
-          <div class="report-controls">
-            <label>平仓年份 <select id="trade-year" disabled><option value="">全部年份</option></select></label>
-            <label>盈亏结果 <select id="trade-outcome" disabled><option value="">全部交易</option><option value="win">盈利</option><option value="loss">亏损</option><option value="flat">持平</option></select></label>
-            <a href="artifacts/qqq-trades.csv" download>下载全部 295 笔交易 ↓</a>
-          </div>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 QQQ 交易账本">
-            <table id="trade-table">
-              <caption>完整 QQQ 回测账本 · 按出场日期倒序</caption>
-              <thead><tr><th scope="col">编号</th><th scope="col">进场日期</th><th scope="col">出场日期</th><th scope="col">进场成本</th><th scope="col">出场净价</th><th scope="col">持仓交易日</th><th scope="col">净收益</th><th scope="col">持仓最不利变动</th><th scope="col">出场后净值</th></tr></thead>
-              <tbody><tr><td colspan="9">可查看交互表格，或下载上方的 CSV。</td></tr></tbody>
-            </table>
-          </div>
-          <div class="pager" id="trade-pages" aria-label="交易账本分页">
-            <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
-          </div>
+          </details>
         </div>
       </section>
 
       <section class="chapter" id="sizing">
-        <div class="chapter-label"><p class="eyebrow">样本分类与仓位</p><h3>仓位取决于收益和亏损</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>06</span> 样本分类与仓位</p><h2>高胜率能支持更大仓位吗？</h2></div>
         <div class="chapter-body">
           <p class="section-lead">较好的平均收益可能掩盖持仓期间的深度浮亏。我按信号收盘时已知的市场波动水平给交易分组，统计各组的已实现收益分布和持仓最不利变动。</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的样本特征表">
@@ -301,7 +292,7 @@
             <p class="equation">收益期望 = p × W − (1 − p) × L</p>
             <p><strong>p</strong> 是估计胜率，<strong>W</strong> 是盈利交易的平均净收益，<strong>L</strong> 是亏损交易平均净亏损的绝对值。盈亏比为 W/L，预期亏损为 (1 − p) × L。新开仓时，只用此前已平仓的交易估计预期亏损，盈利交易的亏损计为零。样本较少的分组向总体估计收缩。最后分别计算预期亏损、压力情景亏损和资金上限允许的仓位，取三者中的最小值。</p>
           </div>
-          <h4>逐期前推的仓位实验</h4>
+          <h3>逐期前推的仓位实验</h3>
           <p>每笔交易只使用此前已平仓的数据计算仓位，三组账户使用相同的进出场日期。事后校准固定仓位，使其日均资金暴露与动态仓位一致，便于检验动态调仓本身带来的效果。</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的仓位对照表">
             <table>
@@ -314,23 +305,50 @@
               </tbody>
             </table>
           </div>
-          <div class="pull"><strong>实验结论。</strong> 动态仓位的历史回撤小于满仓。在平均资金暴露相同的对照下，固定仓位的年化收益更高、回撤更小。因此，这套基于波动分组的动态仓位仍是研究候选。压力测试约束的是计划仓位，实际跳空亏损可能超出历史估计。</div>
+          <div class="pull"><strong>研究决定　</strong> 动态仓位的历史回撤小于满仓。在平均资金暴露相同的对照下，固定仓位的年化收益更高、回撤更小。因此，这套基于波动分组的动态仓位仍是研究候选。压力测试约束的是计划仓位，实际跳空亏损可能超出历史估计。</div>
+        </div>
+      </section>
+
+      <section class="chapter report-chapter" id="trades">
+        <div class="chapter-label"><p class="eyebrow"><span>07</span> QQQ 交易账本</p><h2>295 笔交易，最差一笔亏了多少？</h2></div>
+        <div class="chapter-body">
+          <p class="section-lead">第 28 笔交易从 2001 年 9 月 5 日持有至 9 月 25 日。期间最大浮亏达 23.40%，最终净亏损 16.37%。这笔交易同时记录了最深浮亏和最大单笔亏损。</p>
+          <p>全样本共 204 笔盈利、91 笔亏损。平均盈利 2.96%，平均亏损 2.24%，盈亏比为 1.32。盈利交易收益率之和除以亏损交易收益率之和的绝对值，得到盈利因子 2.96。</p>
+          <p>全部 295 笔的持仓中位数为 5 个交易日，期末空仓。进场成本和出场净价均为每股模拟成交价，已按拆分和分红复权，并计入单边 5 个基点的费用。持仓最不利变动按持仓期间的每日最低价计算。账户净值从 1 起算，每次出场后记录。</p>
+        </div>
+        <div class="report-tables">
+          <div class="report-controls">
+            <label>平仓年份 <select id="trade-year" disabled><option value="">全部年份</option></select></label>
+            <label>盈亏结果 <select id="trade-outcome" disabled><option value="">全部交易</option><option value="win">盈利</option><option value="loss">亏损</option><option value="flat">持平</option></select></label>
+            <a href="artifacts/qqq-trades.csv" download>下载全部 295 笔交易 ↓</a>
+          </div>
+          <p id="trade-summary" aria-live="polite"></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 QQQ 交易账本">
+            <table id="trade-table">
+              <caption>完整 QQQ 回测账本 · 按出场日期倒序</caption>
+              <thead><tr><th scope="col">编号</th><th scope="col">进场日期</th><th scope="col">出场日期</th><th scope="col">进场成本</th><th scope="col">出场净价</th><th scope="col">持仓交易日</th><th scope="col">净收益</th><th scope="col">持仓最不利变动</th><th scope="col">出场后净值</th></tr></thead>
+              <tbody><tr><td colspan="9">可查看交互表格，或下载上方的 CSV。</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager" id="trade-pages" aria-label="交易账本分页">
+            <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
+          </div>
         </div>
       </section>
 
       <section class="chapter exchange" id="indicator">
-        <div class="chapter-label"><p class="eyebrow">TradingView 与交易所设计</p><h3>下单前，把风险说清楚</h3></div>
+        <div class="chapter-label"><p class="eyebrow"><span>08</span> 指标与交易界面</p><h2>下单前，把风险说清楚</h2></div>
         <div class="chapter-body">
-          <p class="section-lead">交易流程可以拆成三步。K 线收盘后确认信号，风控模块用当时可知的数据计算建议仓位，执行层记录订单在市场上的实际成交。</p>
+          <p class="section-lead">我将研究逻辑整理成 TradingView 的 Pine Script 指标草稿，区分盘中提醒、收盘确认与订单成交。K 线收盘后确认信号，风控模块用当时可知的数据计算建议仓位，执行层记录订单在市场上的实际成交。</p>
           <dl class="rule-grid">
             <div><dt>确认信号</dt><dd>展示交易标的、K 线周期与确认时间，清楚标出信号已确认和订单已提交两个状态。</dd></div>
             <div><dt>解释仓位</dt><dd>展示样本分组、估计胜率、盈亏比及决定仓位上限的约束。单独衡量罕见的大额亏损。</dd></div>
             <div><dt>核对成交</dt><dd>分别记录模型决策、订单和成交。对于全天候交易所，明确交易日边界、资金费率和强平假设。</dd></div>
           </dl>
-          <p>公开案例展示执行账本和决策界面。进出场规则、模型参数与指标源码保存在私有材料中。</p>
+          <p>下图展示两种可能的价格路径，供理解信号含义。图中标记为示意，账本记录的是模型模拟成交。指标尚待 TradingView 编译验证，源码和策略参数不公开。</p>
         </div>
         <div class="signal-gallery" id="signal-diagrams">
-          <h4>均值回归信号示意图</h4>
+          <h3>均值回归信号示意图</h3>
           <figure>
             <figcaption><strong>连续探底后的反转</strong><span>超跌提醒先标出弱势区域。价格再次探低后迅速收回，反转迹象更清晰。</span></figcaption>
             <a href="images/mr-repeated-lows.png" class="signal-image" aria-label="查看连续探底后反转的原图">
@@ -346,173 +364,10 @@
         </div>
       </section>
     </article>
-
-    <article class="strategy-case" id="qqq-h3" aria-labelledby="h3-title">
-      <nav class="case-nav" aria-label="QQQ 趋势跟踪章节">
-        <a class="case-back" href="#strategies">← 策略目录</a><a href="#h3-research">研究起点</a><a href="#h3-backtest">回测表现</a><a href="#h3-rolling">滚动窗口</a><a href="#h3-a">H3-A</a><a href="#h3-b">H3-B</a>
-      </nav>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">QQQ · H3 冻结研究</p>
-          <h2 class="strategy-title" id="h3-title">QQQ 趋势跟踪</h2>
-          <p class="lead">趋势走出来以后，什么时候值得先把浮盈落袋？我保留同一个 H3 趋势引擎，分别测试两种提前卖出方案，追踪卖出保护和买回成本怎样影响整条账户曲线。</p>
-          <div class="actions"><a class="button primary" href="#h3-a">查看 H3-A ↓</a><a class="button" href="#h3-b">查看 H3-B ↓</a></div>
-        </div>
-        <figure class="h3-figure">
-          <a class="signal-image" href="images/h3/comparison.png" aria-label="查看 H3 四路净值与回撤原图">
-            <img src="images/h3/comparison.png" width="1600" height="984" loading="lazy" decoding="async" alt="2000 至 2026 年 QQQ 买入持有、冻结 H3、H3-A 和 H3-B 的账户净值倍数与每日收盘回撤">
-          </a>
-          <figcaption>同一区间的四路净值与回撤 · 点击放大</figcaption>
-        </figure>
-      </section>
-
-      <section class="chapter" id="h3-research" aria-labelledby="h3-research-title">
-        <div class="chapter-label"><p class="eyebrow">研究起点</p><h3 id="h3-research-title">等趋势形成之后，怎么处理利润回吐？</h3></div>
-        <div class="chapter-body">
-          <p class="section-lead">H3 研究趋势能否延续，以及用多少次提前离场，才能换来足够的利润保护。</p>
-          <p>最初的 A2 实验用中期趋势确认入场，并对新入场失败做早期保护。后续版本把趋势指标改为指数移动平均，加入对已完成月线的过滤和更快的趋势恢复入场路径，形成冻结 H3。趋势入场确认通常有滞后，退出等待更久也可能吐回已有浮盈。时间序列动量文献提供了研究背景。 <a href="https://www.aqr.com/insights/research/journal-article/time-series-momentum">Moskowitz、Ooi 与 Pedersen，时间序列动量 ↗</a></p>
-          <dl class="rule-grid">
-            <div><dt>固定趋势对照</dt><dd>两版沿用冻结 H3 的原始持仓窗口。每次提前卖出后，原 H3 在后台继续计算原有状态与结束时间。</dd></div>
-            <div><dt>只比较额外保护</dt><dd>A 在符合条件的盈利持仓中对短端走弱更敏感。B 再确认下跌速度和趋势结构，减少额外卖出。</dd></div>
-            <div><dt>把退出与买回分开归因</dt><dd>分别核查提前卖出后持有现金的结果、恢复趋势后买回的价格和费用。</dd></div>
-          </dl>
-          <details class="method-detail">
-            <summary>信号时点与研究口径</summary>
-            <p>完成的日线和月线生成信号，在下一常规交易日开盘模拟成交。同一个原始窗口最多额外卖出一次、买回一次。原 H3 退出优先，所有买卖都按单边 0.05% 计费。初始模拟资金 10 万美元，现金收益为零。回测使用复权价格、无杠杆，仅按收盘净值计算回撤。</p>
-            <p>使用冻结 v1.0 引擎重新计算 2000 年 1 月 3 日至 2026 年 11 月 11 日的结果。60 个完整 H3 持仓窗口和 80 次新增成交均与冻结记录对齐。行情快照刷新后，四组期末资产与归档的最大差异约 8 美元。已反复使用该历史区间做研究，独立的样本外验证仍待完成。 <a href="https://finance.yahoo.com/quote/QQQ/history/">QQQ 行情来源 ↗</a></p>
-          </details>
-        </div>
-      </section>
-
-      <section class="chapter report-chapter" id="h3-backtest" aria-labelledby="h3-backtest-title">
-        <div class="chapter-label"><p class="eyebrow">历史回测</p><h3 id="h3-backtest-title">B 的期末收益更高，A 的回撤更浅</h3></div>
-        <div class="chapter-body">
-          <p class="section-lead">全样本里，A、B 均高于冻结 H3 和同期买入持有的期末净值。B 以较少的新增交易取得较高年化，最大回撤与冻结 H3 相同。A 在利润保留和 2022 年防御上表现更好。</p>
-        </div>
-        <div class="report-tables">
-          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3 四路回测对比">
-            <table>
-              <caption>2000-01-03 至 2026-11-11 · 初始 10 万美元 · 期末为空仓（买入持有按收盘估值）</caption>
-              <thead><tr><th scope="col">方案</th><th scope="col">期末资产</th><th scope="col">累计收益</th><th scope="col">年化收益</th><th scope="col">最大回撤</th><th scope="col">资金在场</th><th scope="col">原窗口胜率</th><th scope="col">额外卖出 / 买回</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">买入持有 QQQ</th><td>$852,247</td><td>+752.25%</td><td>8.31%</td><td>−82.96%</td><td>100.00%</td><td>—</td><td>—</td></tr>
-                <tr><th scope="row">冻结 H3</th><td>$1,257,939</td><td>+1,157.94%</td><td>9.89%</td><td>−24.30%</td><td>67.47%</td><td>43.33%</td><td>0 / 0</td></tr>
-                <tr><th scope="row">H3-A</th><td>$1,528,793</td><td>+1,428.79%</td><td>10.69%</td><td>−23.94%</td><td>63.56%</td><td>51.67%</td><td>28 / 18</td></tr>
-                <tr class="focus-row"><th scope="row">H3-B</th><td>$1,652,618</td><td>+1,552.62%</td><td>11.01%</td><td>−24.30%</td><td>64.34%</td><td>48.33%</td><td>22 / 12</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="report-note">资金在场按每日是否持仓统计。胜率按 60 个原始 H3 持仓窗口计算，每个窗口合并其间的额外卖出和买回。</p>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3 分时期收益对比">
-            <table>
-              <caption>分时期累计收益 · 承接原账户状态</caption>
-              <thead><tr><th scope="col">区间</th><th scope="col">买入持有</th><th scope="col">冻结 H3</th><th scope="col">H3-A</th><th scope="col">H3-B</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">2000–2009 年</th><td>−51.09%</td><td>+110.76%</td><td>+105.54%</td><td>+141.32%</td></tr>
-                <tr><th scope="row">2010–2019 年</th><td>+415.99%</td><td>+136.27%</td><td>+171.43%</td><td>+150.80%</td></tr>
-                <tr><th scope="row">2020 年至样本期末</th><td>+237.66%</td><td>+152.62%</td><td>+174.02%</td><td>+173.06%</td></tr>
-                <tr><th scope="row">其中 2022 年</th><td>−32.58%</td><td>−21.20%</td><td>−14.95%</td><td>−21.20%</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="report-note">2000 年起点经历了科技泡沫破裂。2010–2019 年以及 2020 年之后的样本中，买入持有的累计收益均高于 H3、A 和 B。在已有较大浮盈的 28 个原始窗口里，最终吐回一半以上浮盈的次数从 H3 的 15 次降至 A 的 10 次和 B 的 11 次。</p>
-        </div>
-      </section>
-
-      <section class="chapter report-chapter" id="h3-rolling" aria-labelledby="h3-rolling-title">
-        <div class="chapter-label"><p class="eyebrow">滚动窗口</p><h3 id="h3-rolling-title">换起点后，收益排名会变化</h3></div>
-        <div class="chapter-body">
-          <p class="section-lead">在 1、3、5 和 10 年滚动区间中，买入持有的年化中位数均较高。A、B 在这些历史窗口里的最深回撤明显较小。</p>
-          <p>从各月首个交易日收盘开始，到周年日当日或之后首个交易日收盘结束。各账户沿用已有持仓，净值在窗口起点归一。相邻窗口存在重叠。</p>
-        </div>
-        <div class="report-tables">
-          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3 滚动窗口汇总">
-            <table>
-              <caption>1,064 个完整窗口 · 单元格为年化中位数 / 最深收盘回撤</caption>
-              <thead><tr><th scope="col">窗口长度</th><th scope="col">窗口数</th><th scope="col">买入持有</th><th scope="col">冻结 H3</th><th scope="col">H3-A</th><th scope="col">H3-B</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">1 年</th><td>311</td><td>16.95% / −67.50%</td><td>8.56% / −22.60%</td><td>10.65% / −19.99%</td><td>10.38% / −21.99%</td></tr>
-                <tr><th scope="row">3 年</th><td>287</td><td>15.24% / −82.96%</td><td>10.46% / −24.30%</td><td>10.93% / −23.94%</td><td>11.14% / −24.30%</td></tr>
-                <tr class="focus-row"><th scope="row">5 年</th><td>263</td><td>15.54% / −82.96%</td><td>9.99% / −24.30%</td><td>10.94% / −23.94%</td><td>10.94% / −24.30%</td></tr>
-                <tr><th scope="row">10 年</th><td>203</td><td>15.34% / −82.96%</td><td>9.77% / −24.30%</td><td>10.82% / −23.94%</td><td>11.02% / −24.30%</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="artifact-links"><a href="artifacts/h3/rolling-windows.csv" download>下载全部 H3 滚动窗口 ↓</a></div>
-        </div>
-      </section>
-
-      <section class="chapter report-chapter" id="h3-a" aria-labelledby="h3-a-title">
-        <div class="chapter-label"><p class="eyebrow">保护方案 A · v1.0</p><h3 id="h3-a-title">H3-A：较早应对趋势走弱</h3></div>
-        <div class="chapter-body">
-          <p class="section-lead">A 研究更早应对短端走弱，能否少吐回一些利润。历史年化 10.69%，最大收盘回撤 −23.94%，是两套保护方案中回撤较浅的一版。</p>
-          <dl class="rule-grid">
-            <div><dt>进入观察</dt><dd>原 H3 已持仓，趋势仍符合条件，账户有达到保护资格的浮盈。</dd></div>
-            <div><dt>保护卖出</dt><dd>短端趋势转弱时，次日开盘减至空仓。</dd></div>
-            <div><dt>观察恢复</dt><dd>原 H3 窗口内只允许一次特别买回。达到原退出条件后结束该窗口。</dd></div>
-          </dl>
-          <p>28 次干预中，11 笔相对原 H3 改善。18 次特别买回中，只有 1 次提高了该窗口的净收益。2026 年案例中，A 以 $697.80 提前卖出，随后在 $740.66 买回，整个窗口由原 H3 的 +12.51% 降到 +5.89%。</p>
-        </div>
-        <div class="report-tables">
-          <figure class="h3-figure">
-            <a class="signal-image" href="images/h3/h3-a-signals.png" aria-label="查看 H3-A 信号示意图原图">
-              <img src="images/h3/h3-a-signals.png" width="1870" height="671" loading="lazy" decoding="async" alt="H3-A 两个历史回测窗口的模拟成交点位。2014 年提前卖出后未买回，2026 年提前卖出后高价买回。">
-            </a>
-            <figcaption>H3-A 信号示意。虚线连接模型成交点，灰色圆点为原 H3 对照的出场点。</figcaption>
-          </figure>
-          <div class="report-controls">
-            <label>交易类型 <select id="h3-a-filter" disabled><option value="">全部窗口</option><option value="sold">有保护卖出</option><option value="rebought">保护卖出后买回</option><option value="cash">保护卖出后持有现金</option></select></label>
-            <a href="artifacts/h3/h3-a-trades.csv" download>下载 H3-A 全部 60 个窗口 ↓</a>
-          </div>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3-A 交易账本">
-            <table id="h3-a-table">
-              <caption>H3-A 完整交易点位 · 日期为成交日 · 每股复权开盘价</caption>
-              <thead><tr><th scope="col">窗口</th><th scope="col">原始买入</th><th scope="col">保护卖出</th><th scope="col">特别买回</th><th scope="col">最后卖出</th><th scope="col">原 H3 对照出场</th><th scope="col">净收益</th><th scope="col">对照净收益</th><th scope="col">净收益差（百分点）</th></tr></thead>
-              <tbody><tr><td colspan="9">可查看交互表格，或下载上方的 CSV。</td></tr></tbody>
-            </table>
-          </div>
-          <div class="pager" id="h3-a-pages" aria-label="H3-A 交易账本分页">
-            <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="chapter report-chapter" id="h3-b" aria-labelledby="h3-b-title">
-        <div class="chapter-label"><p class="eyebrow">保护方案 B · v1.0</p><h3 id="h3-b-title">H3-B：确认下跌加速再出场</h3></div>
-        <div class="chapter-body">
-          <p class="section-lead">B 研究筛掉部分提前卖出，能否减少在强趋势里的来回交易。历史年化 11.01%，期末约 165.26 万美元。最大收盘回撤 −24.30%，与冻结 H3 相同。</p>
-          <dl class="rule-grid">
-            <div><dt>共用观察条件</dt><dd>沿用 A 的浮盈保护资格和原 H3 持仓窗口。</dd></div>
-            <div><dt>确认加速下跌</dt><dd>短端走弱时，进一步检查中期趋势结构与按波动幅度衡量的近期跌速。</dd></div>
-            <div><dt>观察恢复</dt><dd>使用与 A 相同的特别买回资格和窗口结束规则。</dd></div>
-          </dl>
-          <p>22 次额外卖出中，10 次卖出后保持空仓到窗口结束，全部优于原 H3。另 12 次随后特别买回，全部逊于原 H3。2010 年的示例从 −4.18% 改善至 +5.16%，2003 年的示例则由 +37.82% 降至 +32.10%。</p>
-        </div>
-        <div class="report-tables">
-          <figure class="h3-figure">
-            <a class="signal-image" href="images/h3/h3-b-signals.png" aria-label="查看 H3-B 信号示意图原图">
-              <img src="images/h3/h3-b-signals.png" width="1870" height="671" loading="lazy" decoding="async" alt="H3-B 两个历史回测窗口的模拟成交点位。2010 年提前卖出后持有现金，2003 年提前卖出后重新买回。">
-            </a>
-            <figcaption>H3-B 信号示意。虚线连接模型成交点，灰色圆点为原 H3 对照的出场点。</figcaption>
-          </figure>
-          <div class="report-controls">
-            <label>交易类型 <select id="h3-b-filter" disabled><option value="">全部窗口</option><option value="sold">有保护卖出</option><option value="rebought">保护卖出后买回</option><option value="cash">保护卖出后持有现金</option></select></label>
-            <a href="artifacts/h3/h3-b-trades.csv" download>下载 H3-B 全部 60 个窗口 ↓</a>
-          </div>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的 H3-B 交易账本">
-            <table id="h3-b-table">
-              <caption>H3-B 完整交易点位 · 日期为成交日 · 每股复权开盘价</caption>
-              <thead><tr><th scope="col">窗口</th><th scope="col">原始买入</th><th scope="col">保护卖出</th><th scope="col">特别买回</th><th scope="col">最后卖出</th><th scope="col">原 H3 对照出场</th><th scope="col">净收益</th><th scope="col">对照净收益</th><th scope="col">净收益差（百分点）</th></tr></thead>
-              <tbody><tr><td colspan="9">可查看交互表格，或下载上方的 CSV。</td></tr></tbody>
-            </table>
-          </div>
-          <div class="pager" id="h3-b-pages" aria-label="H3-B 交易账本分页">
-            <span aria-live="polite" data-status></span><button type="button" data-prev disabled>上一页</button><button type="button" data-next disabled>下一页</button>
-          </div>
-        </div>
-      </section>
-    </article>
   </main>
-  <footer class="wrap footer"><a href="#strategies">返回策略目录 ↑</a><a href="https://github.com/hawtim/qqq-mr-research">GitHub 项目 ↗</a></footer>
+  <footer class="wrap footer">
+    <span>研究数据截至 2026-12-08。历史模拟结果不代表未来表现。</span>
+    <a href="#qqq-mr">回到概览 ↑</a>
+  </footer>
 </body>
 </html>

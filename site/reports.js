@@ -1,4 +1,4 @@
-const pageSize = 15;
+const pageSize = 10;
 const percent = new Intl.NumberFormat("zh-CN", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
 const dollars = new Intl.NumberFormat("zh-CN", {style: "currency", currency: "USD", currencyDisplay: "narrowSymbol"});
 const pct = (value) => value === "" ? "—" : percent.format(Number(value));
@@ -69,7 +69,50 @@ function outcome(row) {
 
 readReport("artifacts/qqq-rolling-windows.csv").then((windows) => {
   const horizon = document.querySelector("#window-years");
+  function drawSpread() {
+    const span = windows.filter(row => row.years === horizon.value).reverse();
+    document.querySelectorAll("#rolling .report-tables > .table-wrap tbody tr").forEach(row => {
+      row.classList.toggle("focus-row", parseInt(row.cells[0].textContent, 10) === Number(horizon.value));
+    });
+    const gaps = span.map(r => (r.strategy_cagr - r.buy_hold_cagr) * 100);
+    const wins = gaps.filter(v => v > 0).length;
+    const lowerRisk = span.filter(r => Number(r.strategy_mdd) > Number(r.buy_hold_mdd)).length;
+    document.querySelector("#spread-result").textContent =
+      `${horizon.value} 年期 · ${span.length} 个窗口中，收益领先 ${wins} 次（${pct(wins/span.length)}），回撤更小 ${lowerRisk} 次。`;
+    const container = document.querySelector("#spread");
+    container.parentElement.hidden = false;
+    const width = Math.max(container.clientWidth, 215);
+    const limit = Math.ceil(Math.max(...gaps.map(Math.abs)) / 5) * 5;
+    const step = (width - 53) / gaps.length;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox", `0 0 ${width} 196`);
+    svg.setAttribute("aria-hidden","true");
+    function mark(name, attributes, label) {
+      const el = document.createElementNS(svg.namespaceURI, name);
+      for (const [k,v] of Object.entries(attributes)) el.setAttribute(k,v);
+      if (label) el.textContent = label;
+      svg.append(el);
+    }
+    for (const i of [-1,0,1]) {
+      const y = 89 - i * 76;
+      mark("line",{x1:35, x2:width-18, y1:y,y2:y, stroke:i ? "#dce3e8" : "#8697a4"});
+      mark("text",{x:0,y:y+4},String(i*limit));
+    }
+    gaps.forEach((gap,i) => {
+      const h = 76 * gap / limit;
+      mark("rect",{x:35+i*step,y:89-Math.max(0,h),width:step,height:Math.abs(h),fill:h>0?"#00846f":"#bb643d"});
+    });
+    const count = Math.min(7,Math.floor((width-53)/55));
+    for (let i=0; i<=count; i++) {
+      const idx = Math.round(i * (span.length-1) / count);
+      mark("text",{x:35+idx*step,y:189,"text-anchor":"middle"},span[idx].start.slice(0,4));
+    }
+    container.replaceChildren(svg);
+  }
   windows.reverse();
+  horizon.addEventListener("change",drawSpread);
+  drawSpread();
+  new ResizeObserver(drawSpread).observe(document.querySelector("#spread"));
   mountReport("window-table", "window-pages", {
     filters: [horizon],
     getRows: () => windows.filter((row) => row.years === horizon.value),
@@ -97,8 +140,14 @@ readReport("artifacts/qqq-trades.csv").then((trades) => {
   }
   mountReport("trade-table", "trade-pages", {
     filters: [year, result],
-    getRows: () => trades.filter((row) =>
-      (!year.value || row.exit.startsWith(year.value)) && (!result.value || outcome(row) === result.value)),
+    getRows: () => {
+      const subset = trades.filter((row) =>
+        (!year.value || row.exit.startsWith(year.value)) && (!result.value || outcome(row) === result.value));
+      const net = subset.map(r => Number(r.net_return));
+      document.querySelector("#trade-summary").textContent = net.length ?
+        `共 ${net.length} 笔　胜率 ${pct(net.filter(v => v>0).length/net.length)}　平均净收益 ${pct(net.reduce((a,b) => a+b)/net.length)}　最低单笔收益 ${pct(Math.min(...net))}` : "共 0 笔";
+      return subset;
+    },
     columns: [
       {text: (row) => row.trade},
       {text: (row) => row.entry},
@@ -114,3 +163,18 @@ readReport("artifacts/qqq-trades.csv").then((trades) => {
 }).catch(() => {
   document.querySelector("#trade-table tbody td").textContent = "暂时无法加载明细，可下载上方的完整 CSV。";
 });
+
+const nav = document.querySelector("nav");
+const links = Array.from(nav.querySelectorAll("a"));
+const chapters = links.map(link => document.querySelector(link.hash));
+function highlight() {
+  const threshold = document.querySelector("header").offsetHeight + 45;
+  const index = chapters.findLastIndex(section => section.getBoundingClientRect().top <= threshold);
+  const current = links[Math.max(0,index)];
+  if (current.hasAttribute("aria-current")) return;
+  links.forEach(link => link.removeAttribute("aria-current"));
+  current.setAttribute("aria-current","location");
+  nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth)/2;
+}
+window.addEventListener("scroll", highlight, {passive:true});
+highlight();
