@@ -345,8 +345,53 @@
             <div><dt>解释仓位</dt><dd>展示样本分组、估计胜率、盈亏比及决定仓位上限的约束。单独衡量罕见的大额亏损。</dd></div>
             <div><dt>核对成交</dt><dd>分别记录模型决策、订单和成交。对于全天候交易所，明确交易日边界、资金费率和强平假设。</dd></div>
           </dl>
-          <p>下图展示两种可能的价格路径，供理解信号含义。图中标记为示意，账本记录的是模型模拟成交。指标尚待 TradingView 编译验证，源码和策略参数不公开。</p>
+          <p>图中的信号用于观察价格变化，交易账本则按回测模型记录模拟成交。指标尚待 TradingView 编译验证，源码和策略参数不公开。</p>
         </div>
+        <section class="signal-gallery" id="mr-v15" aria-labelledby="guide-title">
+          <h3 id="guide-title">MR v15 指标图解</h3>
+          <p class="report-note">第 1、5 图为 QQQ 日线。第 2 至 4 图用 159509 的 65 分钟行情演示信号变化，不计入 QQQ 回测。点击图片可查看高清原图。</p>
+          <div class="guide-layout">
+            <div class="guide-index" role="group" aria-label="选择指标图解" hidden>
+              <button type="button" aria-controls="guide-1" aria-pressed="true"><span>01</span>信号总览<small>QQQ · 日线</small></button>
+              <button type="button" aria-controls="guide-2" aria-pressed="false"><span>02</span>低开回升<small>159509 · 65 分钟</small></button>
+              <button type="button" aria-controls="guide-3" aria-pressed="false"><span>03</span>低点跟踪<small>159509 · 65 分钟</small></button>
+              <button type="button" aria-controls="guide-4" aria-pressed="false"><span>04</span>二次观察<small>159509 · 65 分钟</small></button>
+              <button type="button" aria-controls="guide-5" aria-pressed="false"><span>05</span>后续确认<small>QQQ · 日线</small></button>
+            </div>
+            <div class="guide-pages" aria-live="polite">
+              <figure id="guide-1">
+                <a href="images/mr-v15/MR-v15-01-cycle.png" class="signal-image" target="_blank" rel="noopener" aria-label="在新标签页查看原图 · 信号总览">
+                  <img src="images/mr-v15/MR-v15-01-cycle.png" width="2880" height="2160" loading="lazy" decoding="async" alt="QQQ 日线。EB1 标出首次回落，R1 提示价格回升。随后依次出现 TP1、TP2 和 TP3，结束这一轮观察。">
+                </a>
+                <figcaption><strong>从一次下探读懂一轮反弹</strong><span>QQQ · 日线</span></figcaption>
+              </figure>
+              <figure id="guide-2">
+                <a href="images/mr-v15/MR-v15-02-gap.png" class="signal-image" target="_blank" rel="noopener" aria-label="在新标签页查看原图 · 低开回升">
+                  <img src="images/mr-v15/MR-v15-02-gap.png" width="2880" height="2160" loading="lazy" decoding="async" alt="159509 65 分钟。12 月 11 日低开后出现 EB1G+，随后出现 R1。浅绿色的「R1观」只提示继续观察。">
+                </a>
+                <figcaption><strong>跳空低开后，价格有没有回升？</strong><span>159509 · 65 分钟</span></figcaption>
+              </figure>
+              <figure id="guide-3">
+                <a href="images/mr-v15/MR-v15-03-lows.png" class="signal-image" target="_blank" rel="noopener" aria-label="在新标签页查看原图 · 低点跟踪">
+                  <img src="images/mr-v15/MR-v15-03-lows.png" width="2880" height="2160" loading="lazy" decoding="async" alt="159509 65 分钟。紫线记录暂时守住的低点。价格再次下探时，粉线跟随 EB1、EB2 标记更低的位置。">
+                </a>
+                <figcaption><strong>新低出现时，保留先前的低点</strong><span>159509 · 65 分钟</span></figcaption>
+              </figure>
+              <figure id="guide-4">
+                <a href="images/mr-v15/MR-v15-04-revisit.png" class="signal-image" target="_blank" rel="noopener" aria-label="在新标签页查看原图 · 二次观察">
+                  <img src="images/mr-v15/MR-v15-04-revisit.png" width="2880" height="2160" loading="lazy" decoding="async" alt="159509 65 分钟。12 月 15 日的 TP3 结束上一轮观察。次日价格下探后回升，出现蓝色 FR1，图中尚未出现 FR2。">
+                </a>
+                <figcaption><strong>上一轮结束后，如何识别新的回升？</strong><span>159509 · 65 分钟</span></figcaption>
+              </figure>
+              <figure id="guide-5">
+                <a href="images/mr-v15/MR-v15-05-follow-through.png" class="signal-image" target="_blank" rel="noopener" aria-label="在新标签页查看原图 · 后续确认">
+                  <img src="images/mr-v15/MR-v15-05-follow-through.png" width="2880" height="2160" loading="lazy" decoding="async" alt="QQQ 日线。7 月 8 日出现 FR1，次日出现 FR2。反弹短暂延续，随后价格跌破前低。">
+                </a>
+                <figcaption><strong>反弹得到确认后，价格仍可能回落</strong><span>QQQ · 日线</span></figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
         <div class="signal-gallery" id="signal-diagrams">
           <h3>均值回归信号示意图</h3>
           <figure>

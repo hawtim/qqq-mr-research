@@ -178,3 +178,19 @@ function highlight() {
 }
 window.addEventListener("scroll", highlight, {passive:true});
 highlight();
+
+// Keep all five figures readable when scripting is unavailable.
+const guideIndex = document.querySelector(".guide-index");
+const guideButtons = guideIndex.querySelectorAll("button");
+function selectFigure(active) {
+  for (const button of guideButtons) {
+    const selected = button === active;
+    button.setAttribute("aria-pressed", String(selected));
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !selected;
+  }
+}
+for (const button of guideButtons) {
+  button.addEventListener("click", () => selectFigure(button));
+}
+selectFigure(guideButtons[0]);
+guideIndex.hidden = false;
